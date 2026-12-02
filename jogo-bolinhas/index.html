@@ -1572,6 +1572,7 @@ function ensureForeign() {
     const id = 'x' + c + i; if (!S.teams[id]) { S.teams[id] = makeTeam(club, 'X', id, c === 'lib' ? 70 : c === 'pre' ? 66 : 64); }
     if (!S.foreign[c].includes(id)) S.foreign[c].push(id);
   }); }
+  try { ensureSA(); } catch (e) { console.warn(e); }
 }
 
 /* ---------- sorteio dos grupos (Libertadores / Sul-Americana) ---------- */
@@ -1616,6 +1617,100 @@ function drawGroups(teams, ng, head0, preW) {
   }
   return { groups: G, pots, seq };
 }
+
+/* ---------- ligas nacionais sul-americanas ---------- */
+const SA_NEW = {
+  ARG: [['Banfield', 'BAN', '#16a34a', '#f8fafc', '', 'Florencio Sola', 34000], ['Unión', 'UNO', '#c8102e', '#f8fafc', '', '15 de Abril', 22000], ['Gimnasia', 'GIM', '#1e3a8a', '#f8fafc', '', 'Juan Carmelo Zerillo', 24000]],
+  URU: [['Montevideo Wanderers', 'MWA', '#111111', '#f8fafc', 'v', 'Parque Viera', 10000], ['Cerro', 'CRR', '#0ea5e9', '#f8fafc', '', 'Luis Tróccoli', 25000], ['Fénix', 'FNX', '#6d28d9', '#f8fafc', '', 'Parque Capurro', 6000], ['Plaza Colonia', 'PCO', '#16a34a', '#f8fafc', 'v', 'Alberto Suppici', 12000], ['Progreso', 'PRG', '#ffd23f', '#c8102e', 'v', 'Abraham Paladino', 8000]],
+  PAR: [['Sportivo Luqueño', 'LUQ', '#1d4ed8', '#ffd23f', 'v', 'Feliciano Cáceres', 25000], ['Sol de América', 'SDA', '#1d4ed8', '#f8fafc', '', 'Luis Alfonso Giagni', 5000], ['Sportivo Trinidense', 'TRN', '#f8fafc', '#111111', '', 'Martín Torres', 3000]],
+  CHI: [['Audax Italiano', 'AUD', '#16a34a', '#f8fafc', '', 'Bicentenario de La Florida', 12000], ['Huachipato', 'HUA', '#1d4ed8', '#111111', 'v', 'Huachipato-CAP Acero', 10500], ['Everton', 'EVE', '#1e3a8a', '#ffd23f', '', 'Sausalito', 22000], ['Unión Española', 'UES', '#c8102e', '#ffd23f', '', 'Santa Laura', 19000], ["O'Higgins", 'OHI', '#0ea5e9', '#f8fafc', '', 'El Teniente', 14000]],
+  COL: [['Deportivo Cali', 'DCA', '#16a34a', '#f8fafc', '', 'Deportivo Cali', 42000], ['Once Caldas', 'ONC', '#f8fafc', '#111111', '', 'Palogrande', 31000], ['Deportivo Pereira', 'DPE', '#ffd23f', '#c8102e', 'v', 'Hernán Ramírez Villegas', 30000], ['Atlético Bucaramanga', 'BUC', '#ffd23f', '#16a34a', '', 'Alfonso López', 25000], ['Envigado', 'ENV', '#f97316', '#16a34a', '', 'Polideportivo Sur', 11000]],
+  ECU: [['Aucas', 'AUC', '#ffd23f', '#c8102e', '', 'Gonzalo Pozo Ripalda', 18000], ['Deportivo Cuenca', 'CUE', '#c8102e', '#111111', '', 'Alejandro Serrano Aguilar', 16500], ['Universidad Católica (EQU)', 'UCE', '#0ea5e9', '#f8fafc', '', 'Olímpico Atahualpa', 35000], ['El Nacional', 'ENA', '#c8102e', '#1d4ed8', '', 'Olímpico Atahualpa', 35000], ['Delfín', 'DEL', '#ffd23f', '#1d4ed8', '', 'Jocay', 17000], ['Orense', 'ORE', '#16a34a', '#111111', '', 'Nueve de Mayo', 15000]],
+  PER: [['Cienciano', 'CIE', '#c8102e', '#f8fafc', '', 'Garcilaso', 45000], ['Cusco FC', 'CUS', '#ffd23f', '#111111', '', 'Garcilaso', 45000], ['ADT', 'ADT', '#1d4ed8', '#f8fafc', '', 'Unión Tarma', 9000], ['Sport Huancayo', 'SHU', '#c8102e', '#f8fafc', '', 'Huancayo', 20000], ['Atlético Grau', 'GRA', '#ffd23f', '#f8fafc', '', 'Campeones del 36', 22000], ['César Vallejo', 'UCV', '#f97316', '#1d4ed8', '', 'Mansiche', 25000]],
+  BOL: [['Wilstermann', 'WIL', '#c8102e', '#1d4ed8', '', 'Félix Capriles', 32000], ['Oriente Petrolero', 'ORP', '#16a34a', '#f8fafc', 'v', 'Ramón Tahuichi Aguilera', 38000], ['Blooming', 'BLO', '#0ea5e9', '#f8fafc', '', 'Ramón Tahuichi Aguilera', 38000], ['Nacional Potosí', 'NPO', '#c8102e', '#f8fafc', '', 'Víctor Agustín Ugarte', 32000], ['Aurora', 'AUR', '#0ea5e9', '#f8fafc', '', 'Félix Capriles', 32000]],
+  VEN: [['Deportivo Táchira', 'DTA', '#ffd23f', '#111111', 'v', 'Pueblo Nuevo', 38000], ['Carabobo', 'CAB', '#7a1631', '#f8fafc', '', 'Misael Delgado', 10000], ['Monagas', 'MON', '#1d4ed8', '#f8fafc', '', 'Monumental de Maturín', 51000], ['Deportivo La Guaira', 'DLG', '#f97316', '#1e3a8a', '', 'Olímpico de la UCV', 24000], ['Zamora', 'ZAM', '#f8fafc', '#111111', '', 'Agustín Tovar', 25000], ['Metropolitanos', 'MET', '#6d28d9', '#f8fafc', '', 'Olímpico de la UCV', 24000], ['Estudiantes de Mérida', 'EDM', '#c8102e', '#f8fafc', '', 'Metropolitano de Mérida', 42000]],
+};
+for (const c in SA_NEW) for (const t of SA_NEW[c]) CTRY_OF[t[1]] = c;
+Object.assign(ALT, { AUC: [2850, 'Quito'], UCE: [2850, 'Quito'], ENA: [2850, 'Quito'], CUE: [2560, 'Cuenca'], CIE: [3400, 'Cusco'], CUS: [3400, 'Cusco'], ADT: [3050, 'Tarma'], SHU: [3250, 'Huancayo'], WIL: [2560, 'Cochabamba'], AUR: [2560, 'Cochabamba'], NPO: [3960, 'Potosí'] });
+const SA_LG = { ARG: ['Campeonato Argentino', 68], URU: ['Campeonato Uruguaio', 64], PAR: ['Campeonato Paraguaio', 63], CHI: ['Campeonato Chileno', 63], COL: ['Campeonato Colombiano', 65], ECU: ['Campeonato Equatoriano', 64], PER: ['Campeonato Peruano', 61], BOL: ['Campeonato Boliviano', 60], VEN: ['Campeonato Venezuelano', 58] };
+const SA_FLAG = { ARG: 'Argentina', URU: 'Uruguai', PAR: 'Paraguai', CHI: 'Chile', COL: 'Colômbia', ECU: 'Equador', PER: 'Peru', BOL: 'Bolívia', VEN: 'Venezuela' };
+const SA_SLOTS = { lib: { ARG: 5, URU: 3, PAR: 3, CHI: 3, COL: 3, ECU: 3, PER: 2, BOL: 2, VEN: 1 }, pre: { BOL: 1, PER: 1 }, sul: { ARG: 6, URU: 3, PAR: 3, CHI: 2, COL: 3, ECU: 2, PER: 2, BOL: 2, VEN: 1 } };
+const SA_ROUNDS = 38;
+function saTeams(c) { return Object.keys(S.teams).filter(id => id[0] === 'x' && !id.startsWith('xmun') && ctryOf(id) === c); }
+function ensureSA() {
+  if (!S || !S.teams) return;
+  for (const c in SA_NEW) SA_NEW[c].forEach(club => { const id = 'xn' + club[1]; if (!S.teams[id]) S.teams[id] = makeTeam(club, 'X', id, SA_LG[c][1] - 4 + Math.random() * 3); });
+  if (S.sa && S.sa.v === 1) return;
+  S.sa = { v: 1, lg: {}, champs: [], prev: null };
+  saReset();
+}
+function saReset() {
+  for (const c in SA_LG) { const ids = shuffle(saTeams(c)); if (ids.length % 2) ids.push(null);
+    S.sa.lg[c] = { ids, tab: Object.fromEntries(ids.filter(Boolean).map(id => [id, [0, 0, 0, 0, 0, 0, 0]])), r: 0, last: [] }; }
+}
+function rrPairs(ids, k) {
+  const n = ids.length, R = n - 1, kk = k % R, rot = ids.slice(1), a = [ids[0]].concat(rot.slice(kk), rot.slice(0, kk)), out = [];
+  for (let i = 0; i < n / 2; i++) { let h = a[i], w = a[n - 1 - i]; if ((i === 0 && kk % 2) !== (k >= R)) [h, w] = [w, h]; if (h && w) out.push([h, w]); }
+  return out;
+}
+function saPlayRound(c, st) {
+  const lg = S.sa.lg[c], res = [];
+  for (const [h, a] of rrPairs(lg.ids, lg.r)) {
+    const sh = st[h], sw = st[a];
+    const hg = poisson(clamp(1.45 + (sh - sw) * .06, .25, 4)), ag = poisson(clamp(1.05 + (sw - sh) * .06, .2, 3.5));
+    const th = lg.tab[h], ta = lg.tab[a]; // [pts, j, v, e, d, gp, gc]
+    th[1]++; ta[1]++; th[5] += hg; th[6] += ag; ta[5] += ag; ta[6] += hg;
+    if (hg > ag) { th[0] += 3; th[2]++; ta[4]++; } else if (hg < ag) { ta[0] += 3; ta[2]++; th[4]++; } else { th[0]++; ta[0]++; th[3]++; ta[3]++; }
+    res.push({ h, a, hg, ag });
+  }
+  lg.r++; lg.last = res;
+}
+const SA_BIG = FOREIGN.lib.map(x => x[1]);
+function saStr() { const st = {}; for (const c in S.sa.lg) for (const id of S.sa.lg[c].ids) if (id) { const i = SA_BIG.indexOf(T(id).abbr); st[id] = ovr(T(id)) + (i >= 0 ? Math.max(0, 4 - i * .25) : 0); } return st; }
+function saTick(r) {
+  if (!S.sa) return; const st = saStr();
+  for (const c in S.sa.lg) { const lg = S.sa.lg[c], R2 = 2 * (lg.ids.length - 1), target = Math.min(R2, Math.floor((r + 1) * R2 / SA_ROUNDS)); while (lg.r < target) saPlayRound(c, st); }
+}
+function saOrder(c) { const tab = S.sa.lg[c].tab; return Object.keys(tab).sort((a, b) => tab[b][0] - tab[a][0] || (tab[b][5] - tab[b][6]) - (tab[a][5] - tab[a][6]) || tab[b][5] - tab[a][5] || tab[b][2] - tab[a][2]); }
+function saFinish() {
+  if (!S.sa) return; const st = saStr(), prev = {}, ch = [];
+  const lib = [], pre = [], sul = [];
+  for (const c in S.sa.lg) {
+    const lg = S.sa.lg[c], R2 = 2 * (lg.ids.length - 1); while (lg.r < R2) saPlayRound(c, st);
+    const o = saOrder(c); prev[c] = o.map(id => [id, ...lg.tab[id]]);
+    S.sa.champs.push({ s: S.season, c, id: o[0] }); if (S.sa.champs.length > 400) S.sa.champs.shift();
+    ch.push(`${T(o[0]).name} (${SA_FLAG[c]})`); clubEv(o[0], `Campeão do ${SA_LG[c][0]}`);
+    let i = 0; for (const [k, arr] of [['lib', lib], ['pre', pre], ['sul', sul]]) for (let n = 0; n < (SA_SLOTS[k][c] || 0) && i < o.length; n++) arr.push(o[i++]);
+  }
+  const hl = ['lib', 'lib0', 'sul', 'sul0'].map(k => S.cups[k] && S.cups[k].champion).filter(id => id && id[0] === 'x' && !id.startsWith('xmun'));
+  for (const h of hl) if (!lib.includes(h)) { for (const arr of [pre, sul]) { const j = arr.indexOf(h); if (j >= 0) arr.splice(j, 1); } lib.unshift(h); }
+  while (lib.length > 25) sul.unshift(lib.pop());
+  sul.length = Math.min(sul.length, 24);
+  S.saq = { s: S.season + 1, lib, pre: pre.slice(0, 2), sul };
+  S.sa.prev = { s: S.season, t: prev };
+  news(`Campeões nacionais na América do Sul: ${ch.join(', ')}.`, 'América do Sul', null, `Os classificados de cada país vão à Libertadores e à Sul-Americana de ${yr(S.season + 1)}.`);
+  saReset();
+}
+function saView() {
+  if (!S.sa) ensureSA();
+  const c = sub.saC || 'ARG', lg = S.sa.lg[c], o = saOrder(c), R2 = 2 * (lg.ids.length - 1), nL = SA_SLOTS.lib[c], nP = SA_SLOTS.pre[c] || 0, nS = SA_SLOTS.sul[c];
+  const pv = S.sa.prev && S.sa.prev.t[c], q = S.saq && S.saq.s === S.season ? S.saq : null;
+  const qual = q ? [['Libertadores', q.lib], ['Pré-Libertadores', q.pre], ['Sul-Americana', q.sul]].map(([n, l]) => [n, l.filter(id => ctryOf(id) === c)]).filter(([, l]) => l.length) : [];
+  const champs = S.sa.champs.filter(x => x.c === c).slice().reverse();
+  const row = (id, i, t) => `<tr class="${i < nL ? 'up' : i < nL + nP ? 'pre' : i < nL + nP + nS ? 'sa' : ''}"><td class="pos">${i + 1}</td><td><button class="tn-btn hist-link" data-act="club" data-v="${id}">${badge(T(id))}<span>${esc(T(id).name)}</span></button></td><td class="pts">${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td>${t[5] - t[6]}</td></tr>`;
+  return seg('sac', c, Object.keys(SA_LG).map(k => [k, SA_FLAG[k]])).replace('class="seg"', 'class="seg wrap"') + `
+  <div class="card" style="padding:12px 10px"><div class="round-h" style="padding:0 4px"><span class="label">${SA_LG[c][0]} ${yr(S.season)}</span><span class="label">${lg.r ? `Rodada ${lg.r} de ${R2}` : 'Ainda não começou'}</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th style="text-align:center">#</th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>
+    <tbody>${o.map((id, i) => row(id, i, lg.tab[id])).join('')}</tbody></table></div>
+    <div class="legend"><span><i style="background:var(--good)"></i>Libertadores</span>${nP ? '<span><i style="background:var(--amber)"></i>Pré-Libertadores</span>' : ''}<span><i style="background:#5aa9e6"></i>Sul-Americana</span></div>
+    <div class="muted" style="font-size:12px">A liga anda junto com as rodadas do Brasileirão. Os primeiros vão para a Libertadores e a Sul-Americana do ano seguinte.</div></div>
+  ${lg.last.length ? `<div class="card"><span class="label">Última rodada</span><div class="results">${lg.last.map(resultRow).join('')}</div></div>` : ''}
+  ${qual.length ? `<div class="card"><span class="label">Classificados de ${SA_FLAG[c]} em ${yr(S.season)}</span>${qual.map(([n, l]) => `<div class="kv"><span class="muted">${n}</span><span>${l.map(id => esc(T(id).name)).join(', ')}</span></div>`).join('')}</div>` : ''}
+  ${pv ? `<div class="card"><span class="label">Classificação final de ${yr(S.sa.prev.s)}</span>${pv.slice(0, 6).map((r, i) => `<div class="kv"><span>${i + 1}º ${esc(T(r[0]).name)}</span><span class="muted">${r[1]} pts</span></div>`).join('')}</div>` : ''}
+  <div class="card"><span class="label">Campeões</span>${champs.length ? champs.slice(0, 12).map(x => `<div class="kv"><span class="muted">${yr(x.s)}</span><button class="linkbtn" data-act="club" data-v="${x.id}">${esc(T(x.id).name)}</button></div>`).join('') : '<div class="muted">O primeiro campeão sai no fim desta temporada.</div>'}
+    ${champs.length ? (() => { const m = {}; champs.forEach(x => m[x.id] = (m[x.id] || 0) + 1); return `<div class="muted" style="font-size:12px;margin-top:6px">Mais títulos na sua era: ${Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${esc(T(id).name)} (${n})`).join(', ')}</div>`; })() : ''}</div>`;
+}
+
 let drawShow = null, drawTimer = null;
 const GL = i => 'ABCDEFGH'[i];
 function drawKey(c) { return S.season + ':' + c; }
@@ -1707,7 +1802,8 @@ function setupContinental(c) {
   const res = (S.cups.pre && S.cups.pre.results[1]) || [], q = S.qualified;
   const winners = res.map(r => r.w), losers = res.map(r => r.w === r.h ? r.a : r.h);
   const br = base === 'lib' ? q.lib.concat(winners) : (q.sul || []).concat(losers);
-  const fo = shuffle(S.foreign[base]).slice(0, size - br.length), all = shuffle(br).concat(shuffle(fo));
+  const sq = S.saq && S.saq.s === S.season && (S.saq[base] || []).length ? S.saq[base].filter(id => S.teams[id]) : null;
+  const fo = (sq || shuffle(S.foreign[base])).slice(0, size - br.length), all = shuffle(br).concat(shuffle(fo));
   const dr = drawGroups(all, ng, [S.prev && S.prev[base], base === 'lib' && S.prev ? S.prev.A : null], base === 'lib' ? winners : losers);
   cup.teams = all; cup.groups = dr.groups; cup.draw = { pots: dr.pots, seq: dr.seq };
   { const ug = dr.groups.findIndex(g => g.includes('user')); if (ug >= 0) news(`Sorteio ${base === 'lib' ? 'da Libertadores' : 'da Sul-Americana'}: ${T('user').name} no Grupo ${'ABCDEFGH'[ug]}.`, base === 'lib' ? 'Libertadores' : 'Sul-Americana', 'user', `Adversários: ${dr.groups[ug].filter(id => id !== 'user').map(id => T(id).name).join(', ')}.`); }
@@ -1789,7 +1885,7 @@ function startSeason() {
   // Libertadores: G-4 e campeão da Copa do Brasil direto; 5º e 6º na pré contra estrangeiros; grupos sorteados depois da pré
   ensureForeign();
   const q = S.qualified; if (!q.pre) { q.pre = q.lib.slice(5, 7); q.lib = q.lib.slice(0, 5); q.sul = (q.sul || []).slice(0, 6); }
-  const fp = shuffle(S.foreign.pre), preT = [q.pre[0], fp[0], q.pre[1], fp[1]].filter(Boolean);
+  const fp = S.saq && S.saq.s === S.season && S.saq.pre.length === 2 ? S.saq.pre.slice() : shuffle(S.foreign.pre), preT = [q.pre[0], fp[0], q.pre[1], fp[1]].filter(Boolean);
   S.cups.pre = { id: 'pre', teams: preT, alive: preT, results: [], champion: null };
   for (const c of ['lib', 'sul']) S.cups[c] = { id: c, teams: c === 'lib' ? q.lib.concat(q.pre) : q.sul.slice(), groups: null, alive: null, results: [], champion: null };
   S.cups.mun = { id: 'mun', teams: [], alive: null, results: [], champion: null };
@@ -2056,7 +2152,7 @@ function playAI(h, a, comp, neutral) { const m = runMatch(T(h), T(a), comp, neut
 function processItem(it, ures) {
   tickInjuries();
   copTick();
-  if (it.k === 'liga') { youthBidsTick(false); scoutTick(); }
+  if (it.k === 'liga') { youthBidsTick(false); scoutTick(); try { saTick(it.r); } catch (e) { console.warn(e); } }
   const info = { prize: 0, gate: 0 };
   if (it.k === 'fifa') { fifaCall(); return info; }
   if (it.k === 'liga') {
@@ -2674,6 +2770,7 @@ function endSeason() {
   { const up = S.kids.filter(p => p.age >= 17); S.kids = S.kids.filter(p => p.age < 17); if (up.length) news(`${up.length} garoto${up.length > 1 ? 's' : ''} do sub-17 sobe${up.length > 1 ? 'm' : ''} para o sub-20 e ${up.length > 1 ? 'vão' : 'vai'} disputar a Copinha: ${up.map(p => p.name).join(', ')}.`, 'Base', 'user'); S.youth.push(...up); }
   S.youth = S.youth.filter(p => p.age <= 20).concat([0, 1, 2].map(() => makeProspect(DIVBASE[teamDiv('user')], u.staff.olh + S.baseLvl))).slice(-16);
   S.youth.forEach(p => { if (p.hype) p.hype = Math.max(1, +(p.hype * .75).toFixed(2)); });
+  try { saFinish(); } catch (e) { console.warn(e); }
   S.champions.push({ s: S.season, ...Object.fromEntries(LG.filter(d => champs[d]).map(d => [d, T(champs[d]).name])), ...Object.fromEntries(['est', 'cdb', 'lib', 'sul', 'mun', 'ne', 'vd', 'sup', 'rec'].filter(c => S.cups[c] && S.cups[c].champion).map(c => [c, T(S.cups[c].champion).name])), estName: S.cups.est.name });
   if (S.sponsor) { S.sponsor.len--; if (S.sponsor.len <= 0) { news(`Acabou o contrato com ${S.sponsor.name}. Escolha um novo patrocinador.`, 'Patrocínio'); S.sponsor = null; } }
   S.euro = [];
@@ -2719,7 +2816,7 @@ function takeOver(id) {
    SALVAR
    ===================================================================== */
 try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); PID = S.pid || 1; const dft = defaults(); for (const k in dft) if (S[k] === undefined) S[k] = dft[k]; if (!S.divisions.D) S.divisions.D = []; if (!S.fixtures.D) { S.fixtures.D = []; S.results.D = []; } for (const c of ['ne', 'vd', 'sup', 'rec']) if (!S.cups[c]) S.cups[c] = { id: c, teams: [], alive: null, results: [], champion: null }; if (!S.cups.pre) S.cups.pre = { id: 'pre', teams: [], alive: [], results: [], champion: null }; if (S.cups.cdb && S.cups.cdb.teams.length === 32 && S.cal.some(x => x.c === 'cdb')) { S.cups.cdb0 = S.cups.cdb; S.cups.cdb0.id = 'cdb0'; S.cal.forEach(x => { if (x.c === 'cdb') x.c = 'cdb0'; }); S.cups.cdb = { id: 'cdb', teams: [], alive: null, results: [], champion: null }; } for (const c of ['lib', 'sul']) { const its = S.cal.filter(x => x.c === c); if (S.cups[c] && its.length && its.length !== CUPS[c].stages.length) { S.cups[c + '0'] = S.cups[c]; S.cups[c + '0'].id = c + '0'; its.forEach(x => { x.c = c + '0'; }); S.cups[c] = { id: c, teams: [], groups: null, alive: null, results: [], champion: null }; } } if (S.pre === null && S.ci > 0) S.pre = 'tatico'; if (!S.stars || !S.stars.length) refreshStars(); if (!S.agesFixed) { for (const t of Object.values(S.teams)) { const ag = AGES[t.name], sq = SQUADS[t.name]; if (!ag || !sq) continue; for (const p of t.players) { const k = sq.indexOf(p.name); if (k >= 0 && ag[k]) { p.age = ag[k] + (S.season - 1); if (p.age > 23) p.pot = Math.min(p.pot, Math.max(pOvr(p), p.pot)); } } } S.agesFixed = true; } if (!S.namesV2) { realNames(); S.namesV2 = true; }
-  try { if (!S.cop || S.cop.s !== S.season) startCopinha(); } catch (e) { S.cop = null; } } } catch (e) { S = null; }
+  try { if (!S.cop || S.cop.s !== S.season) startCopinha(); } catch (e) { S.cop = null; } try { ensureSA(); } catch (e) { console.warn(e); } } } catch (e) { S = null; }
 const save = () => { if (!S) return; S.pid = PID; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const bkMsg = t => { const e = document.getElementById('bkMsg'); if (e) e.textContent = t; };
 async function exportSave() {
@@ -3103,8 +3200,8 @@ function firedView() {
 
 /* ---------- torneios ---------- */
 function compView() {
-  const top = seg('sub-comp', sub.comp, [['table', 'Tabela'], ['games', 'Jogos'], ['cups', 'Copas'], ['art', 'Artilharia'], ['rank', 'Ranking'], ['hist', 'Campeões']]).replace('class="seg"', 'class="seg wrap"');
-  return top + { table: tableView, games: gamesView, cups: cupsView, art: artView, rank: rankView, hist: histView }[sub.comp]();
+  const top = seg('sub-comp', sub.comp, [['table', 'Tabela'], ['games', 'Jogos'], ['cups', 'Copas'], ['art', 'Artilharia'], ['rank', 'Ranking'], ['hist', 'Campeões'], ['sa', 'América do Sul']]).replace('class="seg"', 'class="seg wrap"');
+  return top + { table: tableView, games: gamesView, cups: cupsView, art: artView, rank: rankView, hist: histView, sa: saView }[sub.comp]();
 }
 function resultRow(r) {
   const h = T(r.h), a = T(r.a), me = r.h === 'user' || r.a === 'user';
@@ -3734,6 +3831,7 @@ document.addEventListener('click', e => {
   else if (a === 'nf') { newsFilter = v; render(); }
   else if (a === 'sub-mk') { sub.mk = v; expM = null; S.mkMsg = null; if (v === 'clubes') mkClub = null; render(); }
   else if (a === 'mfpos') { mf.pos = v; mf.lim = 30; render(true); }
+  else if (a === 'sac') { sub.saC = v; render(true); }
   else if (a === 'drawgo') drawOpen(v);
   else if (a === 'drawskip') drawOpen(v, true);
   else if (a === 'drawx') { drawClose(); render(); }
