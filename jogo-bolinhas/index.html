@@ -347,6 +347,48 @@ nav.tabs button[aria-current="true"] svg { filter: drop-shadow(0 0 6px rgba(255,
 .pos-bar span { flex: 1; min-width: 4px; max-width: 26px; border-radius: 3px 3px 0 0; background: var(--muted); }
 .pos-bar span.A { background: var(--amber); } .pos-bar span.B { background: #5aa9e6; } .pos-bar span.C { background: var(--good); } .pos-bar span.D { background: var(--muted); }
 .tn-btn.hist-link span { text-decoration: underline dotted; text-underline-offset: 3px; }
+
+.dw-stage { text-align: center; --k: 1; }
+.dw-stage .label { display: block; }
+.dw-ball { width: 132px; height: 132px; border-radius: 50%; margin: 14px auto 8px; display: grid; place-items: center; position: relative;
+  box-shadow: inset -14px -18px 28px rgba(0,0,0,.35), inset 10px 12px 22px rgba(255,255,255,.35), 0 14px 30px rgba(0,0,0,.45); animation: dwDrop calc(.9s * var(--k)) cubic-bezier(.3,1.4,.5,1) both; }
+.dw-ball .dw-in { width: 92px; height: 92px; border-radius: 50%; background: #f6f9f7; display: grid; place-items: center; animation: dwOpen calc(.5s * var(--k)) calc(.75s * var(--k)) both; box-shadow: inset 0 3px 8px rgba(0,0,0,.25); }
+.dw-ball .dw-in > * { animation: dwFade calc(.35s * var(--k)) calc(1s * var(--k)) both; }
+.dw-name { font-size: 22px; font-weight: 800; animation: dwFade calc(.35s * var(--k)) calc(1.05s * var(--k)) both; }
+.dw-grp { display: inline-block; margin-top: 6px; font-size: 18px; font-weight: 800; padding: 6px 16px; border-radius: 999px; background: var(--amber); color: var(--amber-ink); animation: dwPop calc(.45s * var(--k)) calc(1.3s * var(--k)) both; }
+.dw-say { margin-top: 10px; font-size: 15px; line-height: 1.45; animation: dwFade calc(.4s * var(--k)) calc(1.4s * var(--k)) both; }
+.dw-say p { margin: 4px 0; }
+.dw-pile { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 12px auto; max-width: 340px; }
+.dw-pile i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d7e4dc 55%, #8fa89b); box-shadow: 0 3px 6px rgba(0,0,0,.35); animation: dwBob 1.6s ease-in-out infinite; }
+.dw-pile i:nth-child(3n) { animation-delay: .3s; } .dw-pile i:nth-child(3n+1) { animation-delay: .6s; }
+.dw-pots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dw-pot b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.dw-chip { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 0; min-width: 0; }
+.dw-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-chip.out { opacity: .28; text-decoration: line-through; }
+.dw-chip.now { color: var(--amber); font-weight: 700; }
+.dw-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dw-g { background: var(--panel-2); border-radius: 12px; padding: 8px 10px; border: 1px solid transparent; }
+.dw-g.mine { border-color: var(--amber); }
+.dw-g.hot { box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 55%, transparent); }
+.dw-g > b { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dw-slot { display: flex; align-items: center; gap: 6px; min-height: 26px; font-size: 13px; min-width: 0; }
+.dw-slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-slot.empty { color: var(--muted); opacity: .5; font-size: 12px; }
+.dw-slot.pop { animation: dwPop .5s both; color: var(--amber); font-weight: 700; }
+.dw-slot.me span { color: var(--amber); font-weight: 700; }
+.ctag { font-size: 9px; font-weight: 800; letter-spacing: .05em; padding: 1px 4px; border-radius: 4px; background: rgba(255,255,255,.08); color: var(--muted); flex: none; }
+.dw-ctl { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.dw-ctl .btn { min-width: 0; padding: 6px 10px; flex: none; width: auto; }
+.dw-bar { height: 5px; border-radius: 3px; background: var(--panel-2); overflow: hidden; margin-top: 10px; }
+.dw-bar i { display: block; height: 100%; background: var(--amber); transition: width .4s; }
+@keyframes dwDrop { 0% { transform: translateY(-220px) scale(.6) rotate(-200deg); opacity: 0; } 70% { opacity: 1; } 100% { transform: none; } }
+@keyframes dwOpen { from { transform: scale(0); } to { transform: none; } }
+@keyframes dwFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes dwPop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+@keyframes dwBob { 50% { transform: translateY(-6px); } }
+@media (min-width: 960px) { .dw-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dw-pots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .dw-ball, .dw-ball *, .dw-name, .dw-grp, .dw-say, .dw-slot.pop, .dw-pile i { animation: none !important; } }
 @media (min-width: 960px) {
   .app { max-width: 1480px; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .app > .top { grid-column: 1 / -1; padding: 14px 28px; }
@@ -1522,7 +1564,7 @@ function newCareer(ch) {
 }
 function defaults() {
   return { divisions: Object.assign({ D: [] }, S.divisions), fans: 60, rank: {}, champions: [], prev: null, pre: null, loan: null, ban: 0, saf: null, safOffer: null,
-    election: null, gom: { c: [], vote: null }, cover: null, retireOffer: null, protest: 0, mosaic: false, bids: [], free: [], transfers: [], ask: {}, counter: null, mkMsg: null, stars: [], starsUsed: [], rumors: [], chist: {}, cev: {}, h2h: {}, crec: {} };
+    election: null, gom: { c: [], vote: null }, cover: null, retireOffer: null, protest: 0, mosaic: false, bids: [], free: [], transfers: [], ask: {}, counter: null, mkMsg: null, stars: [], starsUsed: [], rumors: [], chist: {}, cev: {}, h2h: {}, crec: {}, drawSeen: [] };
 }
 function ensureForeign() {
   S.foreign = S.foreign || {};
@@ -1531,15 +1573,144 @@ function ensureForeign() {
     if (!S.foreign[c].includes(id)) S.foreign[c].push(id);
   }); }
 }
+
+/* ---------- sorteio dos grupos (Libertadores / Sul-Americana) ---------- */
+const CTRY = { ARG: 'RIV BOC IND SLO TAL RCE ARJ RAC LAN VEL EST NOB HUR DYJ BEL GOD TIG', URU: 'PEN NAC DFS DAN LVU', PAR: 'OLI CER LIB GUR NPA', ECU: 'LDU IDV EME BSC',
+  CHI: 'COL UCH UCA PLT COB', BOL: 'BLV ALR STR', COL: 'NAL JUN AMC MIL SFE TOL DIM', PER: 'ALI UNI MEL SCR', VEN: 'CAR' };
+const CTRY_OF = {}; for (const c in CTRY) for (const a of CTRY[c].split(' ')) CTRY_OF[a] = c;
+const CTRY_N = { BRA: 'brasileiro', ARG: 'argentino', URU: 'uruguaio', PAR: 'paraguaio', ECU: 'equatoriano', CHI: 'chileno', BOL: 'boliviano', COL: 'colombiano', PER: 'peruano', VEN: 'venezuelano' };
+const ALT = { LDU: [2850, 'Quito'], BLV: [3640, 'La Paz'], STR: [3640, 'La Paz'], ALR: [4090, 'El Alto'], IDV: [2500, 'Sangolquí'], MIL: [2640, 'Bogotá'], SFE: [2640, 'Bogotá'], MEL: [2335, 'Arequipa'] };
+function ctryOf(id) { const t = T(id); return t.state ? 'BRA' : CTRY_OF[t.abbr] || t.abbr; }
+const ctag = id => `<span class="ctag">${ctryOf(id)}</span>`;
+function drawGroups(teams, ng, head0, preW) {
+  const FL = FOREIGN.lib.concat(FOREIGN.sul).map(x => x[1]);
+  const str = id => { const t = T(id), i = FL.indexOf(t.abbr); return ovr(t) + (t.state ? 4 + (S.rank[id] || 0) / 40 : i >= 0 ? 12 - (i % 25) * .6 : 0); };
+  const head = head0.filter((x, i, a) => x && teams.includes(x) && a.indexOf(x) === i);
+  const pw = preW.filter(id => teams.includes(id) && !head.includes(id)).slice(0, ng);
+  const rest = teams.filter(id => !head.includes(id) && !pw.includes(id)).sort((a, b) => str(b) - str(a));
+  const order = head.concat(rest).concat(pw);
+  const pots = [0, 1, 2, 3].map(k => order.slice(k * ng, k * ng + ng));
+  const potOf = {}; pots.forEach((p, k) => p.forEach(id => { potOf[id] = k; }));
+  const cnt = {}; for (const id of teams) { const c = ctryOf(id); cnt[c] = (cnt[c] || 0) + 1; }
+  const exempt = new Set(pw), G = Array.from({ length: ng }, () => []), seq = [];
+  const cOk = (id, g) => exempt.has(id) || G[g].filter(x => !exempt.has(x) && ctryOf(x) === ctryOf(id)).length < Math.ceil(cnt[ctryOf(id)] / ng);
+  let budget = 0;
+  const solve = (list, i) => { if (i >= list.length) return true; if (++budget > 40000) return false; const id = list[i], k = potOf[id];
+    for (let g = 0; g < ng; g++) if (G[g].length === k && cOk(id, g)) { G[g].push(id); const r = solve(list, i + 1); G[g].pop(); if (r) return true; } return false; };
+  // pote 1: cabeças de chave, um por grupo, na ordem A, B, C...
+  const p1 = pots[0].slice(0, head.length).concat(shuffle(pots[0].slice(head.length)));
+  p1.forEach((id, g) => { G[g].push(id); seq.push({ id, p: 0, g, sk: [] }); });
+  for (let k = 1; k < 4; k++) {
+    const dr = shuffle(pots[k].slice());
+    dr.forEach((id, j) => {
+      const later = dr.slice(j + 1).concat(...pots.slice(k + 1)), sk = [];
+      let chosen = -1;
+      for (let g = 0; g < ng && chosen < 0; g++) {
+        if (G[g].length !== k) continue;
+        if (!cOk(id, g)) { sk.push(g); continue; }
+        G[g].push(id); budget = 0; if (solve(later, 0)) chosen = g; else G[g].pop();
+      }
+      if (chosen < 0) { chosen = G.findIndex(g => g.length === k); G[chosen].push(id); }
+      seq.push({ id, p: k, g: chosen, sk });
+    });
+  }
+  return { groups: G, pots, seq };
+}
+let drawShow = null, drawTimer = null;
+const GL = i => 'ABCDEFGH'[i];
+function drawKey(c) { return S.season + ':' + c; }
+function drawAlert() {
+  for (const c of CONT) { const cup = S.cups[c]; if (!cup || !cup.draw) continue;
+    if (!c.startsWith('lib') && !cup.teams.includes('user')) continue;
+    if ((S.drawSeen || []).includes(drawKey(c))) continue;
+    const mine = cup.teams.includes('user');
+    return `<div class="card alert"><span class="label">🎱 Sorteio ${c.startsWith('lib') ? 'da Libertadores' : 'da Sul-Americana'} · fase de grupos</span><div>${mine ? `O ${esc(T('user').name)} vai conhecer seus adversários.` : 'Os brasileiros vão conhecer seus adversários.'} Acompanhe as bolinhas saindo dos potes, ao vivo.</div><div class="btns"><button class="btn small primary" data-act="drawgo" data-v="${c}">Assistir ao sorteio</button><button class="btn small" data-act="drawskip" data-v="${c}">Só ver o resultado</button></div></div>`; }
+  return '';
+}
+function drawOpen(c, toEnd) {
+  const cup = S.cups[c]; if (!cup || !cup.draw) return;
+  S.drawSeen = (S.drawSeen || []).concat(drawKey(c)).slice(-20); save();
+  ovClub = null; drawShow = { c, i: toEnd ? cup.draw.seq.length : 0, speed: drawShow ? drawShow.speed : 1, play: !toEnd };
+  render(); drawSched();
+}
+function drawSched() {
+  clearTimeout(drawTimer);
+  if (!drawShow || !drawShow.play) return;
+  const seq = S.cups[drawShow.c].draw.seq;
+  if (drawShow.i >= seq.length) { drawShow.play = false; return; }
+  drawTimer = setTimeout(() => { if (!drawShow) return; drawShow.i++; render(true); drawSched(); }, (drawShow.i === 0 ? 1400 : 2600) / drawShow.speed);
+}
+function drawClose() { clearTimeout(drawTimer); drawShow = null; }
+function grpStr(g) { return g.length ? g.reduce((a, id) => a + ovr(T(id)), 0) / g.length : 0; }
+function drawSay(cup, n) {
+  const seq = cup.draw.seq, cur = seq[n - 1], ng = cup.draw.pots[0].length, t = T(cur.id), out = [];
+  const G = Array.from({ length: ng }, () => []); seq.slice(0, n - 1).forEach(x => G[x.g].push(x.id));
+  const prev = seq[n - 2];
+  if (!prev || prev.p !== cur.p) out.push(cur.p === 0 ? '<b>Pote 1</b>, os cabeças de chave.' : `Vamos ao <b>Pote ${cur.p + 1}</b>.`);
+  const base = drawShow.c.replace('0', '');
+  if (cur.p === 0 && cur.g === 0 && S.prev && S.prev[base] === cur.id) out.push(`Atual campeão, o ${esc(t.name)} abre o Grupo A.`);
+  else if (cur.p === 0 && S.prev && S.prev.A === cur.id && base === 'lib') out.push(`O campeão brasileiro é cabeça de chave.`);
+  if (cur.sk.length) out.push(`${cur.sk.length === 1 ? `O Grupo ${GL(cur.sk[0])} já tem` : `Os grupos ${cur.sk.map(GL).join(', ')} já têm`} clube ${CTRY_N[ctryOf(cur.id)] || 'do mesmo país'}. Por isso vai para o <b>Grupo ${GL(cur.g)}</b>.`);
+  const ug = G.findIndex(g => g.includes('user'));
+  if (cur.id === 'user') {
+    out.push(`<b>É o seu time!</b> O ${esc(t.name)} está no Grupo ${GL(cur.g)}${G[cur.g].length ? `, com ${G[cur.g].map(id => esc(T(id).name)).join(' e ')}` : ''}.`);
+    const hard = G[cur.g].filter(id => ovr(T(id)) >= ovr(T('user')) + 3); if (hard.length) out.push(`Vai ser duro: ${hard.map(id => esc(T(id).name)).join(' e ')} ${hard.length > 1 ? 'são mais fortes' : 'é mais forte'} no papel.`);
+  } else if (ug >= 0 && cur.g === ug) {
+    const d = ovr(t) - ovr(T('user'));
+    out.push(`Cai no <b>grupo do ${esc(T('user').name)}</b>! ${d >= 3 ? 'Pedreira: adversário mais forte que você no papel.' : d <= -6 ? 'Adversário acessível, a torcida comemora.' : 'Confronto equilibrado.'}`);
+  }
+  if (ALT[t.abbr]) out.push(`Altitude: ${ALT[t.abbr][1]}, a ${ALT[t.abbr][0].toLocaleString('pt-BR')} metros.${ug >= 0 && cur.g === ug ? ' Prepare o elenco para o ar rarefeito.' : ''}`);
+  if (cur.p === 3 && n === seq.length) out.push('Fim do sorteio!');
+  return out;
+}
+function drawView() {
+  const d = drawShow, c = d.c, cup = S.cups[c], dr = cup.draw, seq = dr.seq, n = Math.min(d.i, seq.length), ng = dr.pots[0].length;
+  const G = Array.from({ length: ng }, () => []); seq.slice(0, n).forEach(x => G[x.g].push(x.id));
+  const cur = n ? seq[n - 1] : null, done = n >= seq.length, ug = G.findIndex(g => g.includes('user'));
+  const nm = c.startsWith('lib') ? 'Copa Libertadores' : 'Copa Sul-Americana';
+  const placed = new Set(seq.slice(0, n).map(x => x.id));
+  const ctl = `<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="linkbtn" data-act="drawx">‹ Fechar</button>
+    <div class="dw-ctl">${done ? `<button class="btn small" data-act="drawgo" data-v="${c}">Rever</button>` : `<button class="btn small" data-act="drawplay">${d.play ? 'Pausar' : 'Continuar'}</button>${[1, 2, 4].map(v => `<button class="btn small${d.speed === v ? ' primary' : ''}" data-act="drawspd" data-v="${v}">${v}x</button>`).join('')}<button class="btn small" data-act="drawend">Pular</button>`}</div></div>`;
+  let stage;
+  if (!cur) stage = `<span class="label">Sorteio da fase de grupos · ${nm} ${yr(S.season)}</span><div class="dw-pile">${'<i></i>'.repeat(ng * 4)}</div>
+    <div class="dw-say"><p>${ng * 4} clubes, ${ng} grupos, 4 potes. Cada grupo recebe um time de cada pote.</p><p>Clubes do mesmo país não podem cair juntos${c.startsWith('lib') ? ', exceto os que vieram da pré-Libertadores' : ''}.</p></div>`;
+  else { const t = T(cur.id);
+    stage = `<span class="label">Pote ${cur.p + 1} · bolinha ${n} de ${seq.length}</span>
+      <div class="dw-ball" style="background:radial-gradient(circle at 34% 28%, #fff 0, ${t.c1} 38%, ${t.c2} 100%)" key="${n}"><div class="dw-in">${crest(t, 64)}</div></div>
+      <div class="dw-name">${esc(t.name)} ${ctag(cur.id)}</div><div class="dw-grp">Grupo ${GL(cur.g)}</div>
+      <div class="dw-say">${drawSay(cup, n).map(x => `<p>${x}</p>`).join('')}</div>`; }
+  const bar = `<div class="dw-bar"><i style="width:${Math.round(n / seq.length * 100)}%"></i></div>`;
+  const pots = `<div class="card"><span class="label">Potes</span><div class="dw-pots">${dr.pots.map((p, k) => `<div class="dw-pot"><b>Pote ${k + 1}</b>${p.map(id => `<div class="dw-chip${placed.has(id) ? ' out' : ''}${cur && cur.id === id ? ' now' : ''}">${crest(T(id), 18)}<span>${esc(T(id).name)}</span></div>`).join('')}</div>`).join('')}</div></div>`;
+  const groups = `<div class="card wide"><span class="label">Grupos</span><div class="dw-groups">${G.map((g, gi) => `<div class="dw-g${gi === ug ? ' mine' : ''}${cur && cur.g === gi ? ' hot' : ''}"><b>Grupo ${GL(gi)}</b>${[0, 1, 2, 3].map(k => { const id = g[k];
+      return id ? `<div class="dw-slot${cur && cur.id === id ? ' pop' : ''}${id === 'user' ? ' me' : ''}">${crest(T(id), 20)}<span>${esc(T(id).name)}</span>${ctag(id)}</div>` : `<div class="dw-slot empty">Pote ${k + 1}</div>`; }).join('')}</div>`).join('')}</div></div>`;
+  let sum = '';
+  if (done) {
+    const fg = cup.groups, strs = fg.map(grpStr), death = strs.indexOf(Math.max(...strs)), easy = strs.indexOf(Math.min(...strs)), ui = fg.findIndex(g => g.includes('user'));
+    const br = fg.map((g, gi) => g.filter(id => ctryOf(id) === 'BRA').map(id => [id, gi])).flat();
+    let mine = '';
+    if (ui >= 0) { const rk = fg[ui].slice().sort((a, b) => ovr(T(b)) - ovr(T(a))).indexOf('user') + 1, alt = fg[ui].filter(id => ALT[T(id).abbr]);
+      mine = `<div class="kv"><span class="muted">Seu grupo</span><b>Grupo ${GL(ui)}${ui === death ? ' · grupo da morte' : ui === easy ? ' · o mais fácil' : ''}</b></div>
+        ${fg[ui].filter(id => id !== 'user').map(id => `<div class="kv"><span class="row">${crest(T(id), 22)} ${esc(T(id).name)} ${ctag(id)}</span><span class="muted">força ${ovr(T(id))}${ALT[T(id).abbr] ? ` · ${ALT[T(id).abbr][0]} m` : ''}</span></div>`).join('')}
+        <div class="muted" style="font-size:13px;margin-top:6px">${rk <= 1 ? 'Você é o favorito do grupo. A torcida já sonha com as oitavas.' : rk === 2 ? 'Briga pela vaga: você é o segundo mais forte do grupo.' : rk === 3 ? 'Vai precisar suar: você é só o terceiro mais forte no papel.' : 'Grupo pesado: seu time é o mais fraco no papel. Hora de zebra!'}${alt.length ? ` Atenção à altitude contra ${alt.map(id => esc(T(id).name)).join(' e ')}.` : ''}</div>`; }
+    sum = `<div class="card wide"><span class="label">Resumo do sorteio</span>${mine}
+      <div class="kv"><span class="muted">Grupo da morte</span><span>Grupo ${GL(death)} · ${fg[death].map(id => esc(T(id).abbr)).join(', ')}</span></div>
+      <div class="kv"><span class="muted">Grupo mais fácil</span><span>Grupo ${GL(easy)} · ${fg[easy].map(id => esc(T(id).abbr)).join(', ')}</span></div>
+      <div class="kv"><span class="muted">Brasileiros</span><span>${br.map(([id, gi]) => `${esc(T(id).name)} (${GL(gi)})`).join(', ')}</span></div>
+      <div class="btns"><button class="btn primary" data-act="drawx">Continuar</button></div></div>`;
+  }
+  return `<div class="card wide dw-stage" style="--k:${(1 / d.speed).toFixed(2)}">${ctl}${stage}${bar}</div>${sum}${groups}${pots}`;
+}
+
 function setupContinental(c) {
   const cup = S.cups[c]; if (!cup || cup.groups) return;
   const base = c.replace('0', ''), size = c.endsWith('0') ? 16 : 32, ng = size / 4;
   const res = (S.cups.pre && S.cups.pre.results[1]) || [], q = S.qualified;
   const winners = res.map(r => r.w), losers = res.map(r => r.w === r.h ? r.a : r.h);
   const br = base === 'lib' ? q.lib.concat(winners) : (q.sul || []).concat(losers);
-  const fo = shuffle(S.foreign[base]).slice(0, size - br.length), all = shuffle(br).concat(shuffle(fo)), groups = Array.from({ length: ng }, () => []);
-  all.forEach((id, i) => groups[i % ng].push(id));
-  cup.teams = all; cup.groups = groups.map(g => shuffle(g));
+  const fo = shuffle(S.foreign[base]).slice(0, size - br.length), all = shuffle(br).concat(shuffle(fo));
+  const dr = drawGroups(all, ng, [S.prev && S.prev[base], base === 'lib' && S.prev ? S.prev.A : null], base === 'lib' ? winners : losers);
+  cup.teams = all; cup.groups = dr.groups; cup.draw = { pots: dr.pots, seq: dr.seq };
+  { const ug = dr.groups.findIndex(g => g.includes('user')); if (ug >= 0) news(`Sorteio ${base === 'lib' ? 'da Libertadores' : 'da Sul-Americana'}: ${T('user').name} no Grupo ${'ABCDEFGH'[ug]}.`, base === 'lib' ? 'Libertadores' : 'Sul-Americana', 'user', `Adversários: ${dr.groups[ug].filter(id => id !== 'user').map(id => T(id).name).join(', ')}.`); }
   if (base === 'lib') news(`Sorteados os ${ng} grupos da Libertadores${res.length ? `. Pela pré: ${res.map(r => T(r.w).name).join(' e ')} avançam` : ''}.`, 'Libertadores');
 }
 const awayAdv = (c, st) => c === 'cdb' && st === 0;
@@ -2612,7 +2783,8 @@ function render(keep) {
   const v = $('view'), st = v.scrollTop;
   CRID = 0; header();
   if (ovClub && (!S || !S.teams[ovClub])) ovClub = null;
-  v.innerHTML = !S ? createView() : S.fired ? firedView() : ovClub ? clubPage(T(ovClub)) : preMode && tab === 'home' ? preView() : { home: homeView, comp: compView, squad: squadView, mkt: marketView, club: clubView, news: newsView }[tab]();
+  if (drawShow && (!S || !S.cups[drawShow.c] || !S.cups[drawShow.c].draw)) drawClose();
+  v.innerHTML = !S ? createView() : S.fired ? firedView() : drawShow ? drawView() : ovClub ? clubPage(T(ovClub)) : preMode && tab === 'home' ? preView() : { home: homeView, comp: compView, squad: squadView, mkt: marketView, club: clubView, news: newsView }[tab]();
   v.querySelectorAll('canvas.fm').forEach(c => drawFormation(c, c.dataset.f));
   v.scrollTop = keep ? st : 0;
 }
@@ -2695,6 +2867,7 @@ function homeView() {
   const euro = S.euro.map((o, i) => { const p = findP(me, o.pid); return p ? `<div class="card alert"><span class="label">Proposta da Europa</span><div><b>${esc(o.club)}</b> oferece <b>${brl(o.offer)}</b> por ${esc(p.name)} (${pOvr(p)}, ${p.age} anos). Valor de mercado: ${brl(value(p))}.</div><div class="btns"><button class="btn small primary" data-act="euroY" data-i="${i}">Vender</button><button class="btn small" data-act="euroN" data-i="${i}">Recusar</button></div></div>` : ''; }).join('');
   const dby = derbyName(me, op), locked = !S.pre, mi = matchInfo(ev);
   return `
+  ${drawAlert()}
   ${S.cover ? coverCard() : ''}
   ${S.preview && S.preview.key === S.ci + '/' + S.season ? `<div class="paper"><div class="mast"><b>Prévia</b><span>${esc(curLabel())}</span></div><div class="sub" style="font-weight:700;font-size:18px">${esc(S.preview.head)}</div><div class="sub" style="font-size:14px">${esc(S.preview.body)}</div></div>` : ''}
   ${!S.pre ? preCard() : ''}
@@ -2979,7 +3152,7 @@ function cupsView() {
   let body = '';
   if (c === 'est') body += `<div class="card"><span class="label">Fase de classificação · 4 primeiros vão à semifinal</span>${miniTable(tableOf(cup.teams, cup.results.slice(0, 7)), 4, '')}</div>`;
   if (GROUPS[c] && !cup.groups) body += `<div class="card muted">${c === 'lib' ? 'Os grupos são sorteados depois da Pré-Libertadores.' : 'Os grupos são sorteados depois da Pré-Libertadores (os eliminados dela vêm para cá).'}</div>`;
-  if (GROUPS[c] && cup.groups) body += `<div class="card"><span class="label">Fase de grupos${GROUPS[c] === 6 ? ' (ida e volta)' : ''}</span><div class="grp">${cup.groups.map((g, gi) => miniTable(tableOf(g, cup.results.slice(0, GROUPS[c])), 2, `Grupo ${'ABCDEFGH'[gi]}`)).join('')}</div></div>`;
+  if (GROUPS[c] && cup.groups) body += `<div class="card"><span class="label">Fase de grupos${GROUPS[c] === 6 ? ' (ida e volta)' : ''}</span>${cup.draw ? `<div class="btns" style="margin-top:0"><button class="btn small" data-act="drawgo" data-v="${c}">🎱 Assistir ao sorteio</button></div>` : ''}<div class="grp">${cup.groups.map((g, gi) => miniTable(tableOf(g, cup.results.slice(0, GROUPS[c])), 2, `Grupo ${'ABCDEFGH'[gi]}`)).join('')}</div></div>`;
   if (c === 'mun' && !cup.teams.length) body += `<div class="card muted">O Mundial é disputado no fim da temporada pelo campeão da Libertadores.</div>`;
   for (let st = cfg.stages.length - 1; st >= 0; st--) {
     if (isGroup(c, st)) continue;
@@ -3542,7 +3715,7 @@ function newsView() {
    ===================================================================== */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act], [data-tab]'); if (!b || b.disabled) return;
-  if (b.dataset.tab) { preMode = false; ovClub = null; tab = b.dataset.tab; viewDiv = null; editId = null; render(); return; }
+  if (b.dataset.tab) { preMode = false; ovClub = null; drawClose(); tab = b.dataset.tab; viewDiv = null; editId = null; render(); return; }
   const a = b.dataset.act, v = b.dataset.v, i = +b.dataset.i;
   if (a === 'mode') { readDraft(); draft.mode = b.dataset.m; render(); }
   else if (a === 'real') { draft.real = [b.dataset.d, i]; render(true); }
@@ -3561,6 +3734,12 @@ document.addEventListener('click', e => {
   else if (a === 'nf') { newsFilter = v; render(); }
   else if (a === 'sub-mk') { sub.mk = v; expM = null; S.mkMsg = null; if (v === 'clubes') mkClub = null; render(); }
   else if (a === 'mfpos') { mf.pos = v; mf.lim = 30; render(true); }
+  else if (a === 'drawgo') drawOpen(v);
+  else if (a === 'drawskip') drawOpen(v, true);
+  else if (a === 'drawx') { drawClose(); render(); }
+  else if (a === 'drawplay') { drawShow.play = !drawShow.play; render(true); drawSched(); }
+  else if (a === 'drawspd') { drawShow.speed = +v; drawShow.play = true; render(true); drawSched(); }
+  else if (a === 'drawend') { drawShow.i = S.cups[drawShow.c].draw.seq.length; drawShow.play = false; clearTimeout(drawTimer); render(true); }
   else if (a === 'club') { ovClub = v; clubTab = 'hist'; render(); }
   else if (a === 'clubx') { if (ovClub) ovClub = null; else mkClub = null; render(); }
   else if (a === 'ctab') { clubTab = v; render(); }
