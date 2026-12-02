@@ -326,6 +326,27 @@ nav.tabs button[aria-current="true"] svg { filter: drop-shadow(0 0 6px rgba(255,
 .choice .btn { text-align: left; font-weight: 500; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 /* Computador: menu lateral, conteúdo em colunas */
+
+.tl-row { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.tl-row:first-of-type { border-top: 0; }
+.tl-yr { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tl-mv { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.tl-mv.up { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+.tl-mv.down { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
+.tl-mv.tit { background: var(--amber); color: var(--amber-ink); }
+.tro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 8px; }
+.tro { background: var(--panel-2); border-radius: 12px; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tro b { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tro.zero { opacity: .45; }
+.tro .muted { font-size: 11px; line-height: 1.25; }
+.tro .plus { font-size: 10px; color: var(--good); font-weight: 700; }
+.fact { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.fact:first-of-type { border-top: 0; }
+.fact i { font-style: normal; text-align: center; }
+.pos-bar { display: flex; gap: 3px; align-items: flex-end; height: 64px; margin: 10px 0 4px; }
+.pos-bar span { flex: 1; min-width: 4px; max-width: 26px; border-radius: 3px 3px 0 0; background: var(--muted); }
+.pos-bar span.A { background: var(--amber); } .pos-bar span.B { background: #5aa9e6; } .pos-bar span.C { background: var(--good); } .pos-bar span.D { background: var(--muted); }
+.tn-btn.hist-link span { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (min-width: 960px) {
   .app { max-width: 1480px; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .app > .top { grid-column: 1 / -1; padding: 14px 28px; }
@@ -338,7 +359,7 @@ nav.tabs button[aria-current="true"] svg { filter: drop-shadow(0 0 6px rgba(255,
   main#view { grid-row: 2; grid-column: 2; padding: 24px 28px 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; gap: 16px; }
   .app:has(nav.tabs[hidden]) main#view { grid-column: 1 / -1; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
   .clubs { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; }
-  main#view > :not(.card), main#view > .card.alert, main#view > .paper, main#view > .card:has(table) { grid-column: 1 / -1; }
+  main#view > :not(.card), main#view > .card.alert, main#view > .paper, main#view > .card:has(table), main#view > .card.wide { grid-column: 1 / -1; }
   #mk-res { display: contents; }
   .seg button { padding: 10px 8px; font-size: 14px; }
   .seg.wrap { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)) !important; }
@@ -1282,6 +1303,195 @@ function roundRobin(ids, single) {
   }
   return single ? rounds : rounds.concat(rounds.map(rd => rd.map(([a, b]) => [b, a])));
 }
+
+/* ---------- história dos clubes ---------- */
+// [fundação, apelido, {títulos até 2025}, [fatos]]
+const CLUBINFO = {
+  FLA: [1895, 'Mengão', { A: 8, cdb: 5, lib: 4, mun: 1 }, ['Campeão mundial em 1981, no time de Zico', 'Nunca foi rebaixado no Brasileirão', 'Dobradinha Brasileirão e Libertadores em 2019 e em 2025']],
+  PAL: [1914, 'Verdão', { A: 12, cdb: 4, lib: 3 }, ['Maior campeão brasileiro', 'Rebaixado em 2002 e em 2012; voltou à elite no ano seguinte nas duas vezes', 'Bicampeão seguido da Libertadores em 2020 e 2021']],
+  BOT: [1894, 'Fogão', { A: 3, lib: 1 }, ['Campeão da Libertadores e do Brasileirão em 2024', 'Rebaixado em 2002, 2014 e 2020', 'Casa de Garrincha e Nilton Santos']],
+  CRU: [1921, 'Raposa', { A: 4, cdb: 6, lib: 2 }, ['Maior campeão da Copa do Brasil', 'Tríplice coroa em 2003: Mineiro, Copa do Brasil e Brasileirão', 'Rebaixado pela primeira vez em 2019']],
+  FLU: [1902, 'Tricolor', { A: 4, cdb: 1, lib: 1 }, ['Campeão da Libertadores de 2023', 'Disputou a Série C em 1999 e voltou à elite em 2000']],
+  SAO: [1930, 'Tricolor Paulista', { A: 6, cdb: 1, lib: 3, mun: 3, sul: 1 }, ['Tricampeão brasileiro seguido em 2006, 2007 e 2008', 'Nunca foi rebaixado', 'Ganhou a Copa do Brasil pela primeira vez em 2023']],
+  CAM: [1908, 'Galo', { A: 3, cdb: 2, lib: 1 }, ['Campeão da Libertadores de 2013 com Ronaldinho', 'Rebaixado em 2005, voltou como campeão da Série B em 2006', 'Dobradinha Brasileirão e Copa do Brasil em 2021']],
+  INT: [1909, 'Colorado', { A: 3, cdb: 1, lib: 2, mun: 1, sul: 1 }, ['Campeão brasileiro invicto em 1979', 'Campeão mundial em 2006 contra o Barcelona', 'Rebaixado pela primeira vez em 2016']],
+  COR: [1910, 'Timão', { A: 7, cdb: 4, lib: 1, mun: 2 }, ['Campeão mundial em 2000 e 2012', 'Libertadores invicta em 2012', 'Rebaixado em 2007, voltou campeão da Série B em 2008']],
+  BAH: [1931, 'Esquadrão de Aço', { A: 2 }, ['Primeiro campeão brasileiro, na Taça Brasil de 1959', 'Campeão brasileiro de novo em 1988']],
+  GRE: [1903, 'Imortal Tricolor', { A: 2, cdb: 5, lib: 3, mun: 1 }, ['Campeão mundial em 1983', 'A Batalha dos Aflitos, em 2005, garantiu o acesso da Série B', 'Rebaixado em 1991, 2004 e 2021']],
+  RBB: [1928, 'Massa Bruta', {}, ['Vice-campeão brasileiro em 1991', 'Vice da Sul-Americana em 2021', 'Comprado pela Red Bull em 2019']],
+  VAS: [1898, 'Gigante da Colina', { A: 4, cdb: 1, lib: 1 }, ['Campeão da Libertadores de 1998', 'Rebaixado em 2008, 2013, 2015 e 2020', 'A Resposta Histórica de 1924 marcou a luta contra o racismo no futebol']],
+  SAN: [1912, 'Peixe', { A: 8, cdb: 1, lib: 3, mun: 2 }, ['Clube de Pelé, bicampeão mundial em 1962 e 1963', 'Pentacampeão brasileiro seguido entre 1961 e 1965', 'Rebaixado pela primeira vez em 2023, voltou campeão da Série B em 2024']],
+  MIR: [1925, 'Leão', {}, ['Estreou na Série A em 2025, depois do acesso em 2024']],
+  CAP: [1924, 'Furacão', { A: 1, cdb: 1, sul: 2 }, ['Campeão brasileiro em 2001', 'Bicampeão da Sul-Americana em 2018 e 2021', 'Vice da Libertadores em 2005 e 2022']],
+  VIT: [1899, 'Leão da Barra', {}, ['Vice-campeão brasileiro em 1993', 'Campeão da Série B em 2023']],
+  CFC: [1909, 'Coxa', { A: 1 }, ['Campeão brasileiro em 1985']],
+  CHA: [1973, 'Verdão do Oeste', { sul: 1 }, ['Campeã da Sul-Americana de 2016, título entregue após a tragédia aérea de Medellín']],
+  REM: [1905, 'Leão Azul', {}, ['Faz com o Paysandu o Re-Pa, maior clássico do Norte']],
+  FOR: [1918, 'Leão do Pici', {}, ['Saiu da Série C em 2017 e chegou à Libertadores em 2022', 'Vice da Sul-Americana em 2023']],
+  CEA: [1914, 'Vozão', {}, ['Vice da Copa do Brasil em 1994']],
+  SPT: [1905, 'Leão da Ilha', { A: 1, cdb: 1 }, ['Campeão brasileiro de 1987', 'Campeão da Copa do Brasil em 2008']],
+  NOV: [2010, 'Tigre do Vale', {}, []],
+  GOI: [1943, 'Esmeraldino', {}, ['Vice da Sul-Americana em 2010']],
+  JUV: [1913, 'Papo', { cdb: 1 }, ['Campeão da Copa do Brasil em 1999']],
+  CUI: [2001, 'Dourado', {}, ['Estreou na Série A em 2021']],
+  ACG: [1937, 'Dragão', {}, []],
+  AME: [1912, 'Coelho', {}, ['Disputou a Libertadores pela primeira vez em 2022']],
+  AVA: [1923, 'Leão da Ilha', {}, []],
+  CRI: [1947, 'Tigre', { cdb: 1 }, ['Campeão da Copa do Brasil em 1991, com Felipão no comando']],
+  CRB: [1912, 'Galo da Praia', {}, []],
+  OPE: [1912, 'Fantasma', {}, []],
+  VIL: [1943, 'Tigrão', {}, []],
+  PON: [1900, 'Macaca', {}, ['Um dos clubes de futebol mais antigos em atividade no Brasil', 'Vice da Sul-Americana em 2013']],
+  BSP: [1918, 'Pantera', {}, ['Revelou Sócrates']],
+  NAU: [1901, 'Timbu', {}, []],
+  LON: [1956, 'Tubarão', {}, []],
+  ATH: [1909, '', {}, []],
+  SBE: [2004, '', {}, []],
+  PAY: [1914, 'Papão da Curuzu', {}, ['Venceu o Boca Juniors na Bombonera pela Libertadores de 2003']],
+  GUA: [1911, 'Bugre', { A: 1 }, ['Campeão brasileiro de 1978, o primeiro do interior']],
+  SCZ: [1914, 'Cobra Coral', {}, ['Estava na Série A em 2016 e caiu até a Série D em poucos anos']],
+  FIG: [1921, 'Furacão do Estreito', {}, ['Vice da Copa do Brasil em 2007']],
+  AMA: [2019, 'Onça-Pintada', {}, ['Fundado em 2019, chegou à Série B em 2024']],
+  FER: [1950, 'Locomotiva', {}, []],
+  VRE: [1976, 'Voltaço', {}, []],
+  ITU: [1947, 'Galo de Itu', {}, []],
+  BPB: [1931, 'Belo', {}, []],
+  CAX: [1935, 'Grená', {}, []],
+  BRU: [1987, 'Quadricolor', {}, []],
+};
+const TRO = [['A', 'Brasileirão'], ['lib', 'Libertadores'], ['mun', 'Mundial'], ['cdb', 'Copa do Brasil'], ['sul', 'Sul-Americana'], ['rec', 'Recopa'], ['sup', 'Supercopa'], ['ne', 'Copa do Nordeste'], ['vd', 'Copa Verde'], ['est', 'Estadual'], ['B', 'Série B'], ['C', 'Série C'], ['D', 'Série D'], ['cop', 'Copinha']];
+const TRON = Object.fromEntries(TRO);
+const yr = s => 2025 + s;
+let ovClub = null, clubTab = 'hist';
+function clubInfo(t) { return t && t.state ? CLUBINFO[t.abbr] || null : null; }
+function clubEv(id, x) { if (!id || !S) return; S.cev = S.cev || {}; const l = (S.cev[id] = S.cev[id] || []); l.push({ s: S.season, x }); if (l.length > 40) l.shift(); }
+function clubSnap(tables) {
+  const snap = {};
+  for (const d of LG) { const rows = Object.fromEntries(standings(d).map(r => [r.id, r])); (tables[d] || []).forEach((id, i) => { snap[id] = { d, p: i + 1, n: tables[d].length, r: rows[id] }; }); }
+  const bw = {};
+  for (const d of LG) for (const rd of S.results[d] || []) for (const r of rd || []) {
+    for (const [me, op, gf, ga] of [[r.h, r.a, r.hg, r.ag], [r.a, r.h, r.ag, r.hg]]) if (gf - ga >= 3 && (!bw[me] || gf - ga > bw[me][1] - bw[me][2] || (gf - ga === bw[me][1] - bw[me][2] && gf > bw[me][1]))) bw[me] = [T(op).name, gf, ga];
+  }
+  for (const id in snap) snap[id].bw = bw[id] || null;
+  return snap;
+}
+function clubRecord(snap, champs) {
+  S.chist = S.chist || {};
+  const tit = {}, vice = {}, add = (o, id, c) => { if (id) (o[id] = o[id] || []).push(c); };
+  for (const d of LG) add(tit, champs[d], d);
+  for (const c of ['est', 'cdb', 'lib', 'sul', 'mun', 'ne', 'vd', 'sup', 'rec']) { const cp = S.cups[c]; if (!cp) continue; add(tit, cp.champion, c === 'est' ? 'est:' + (cp.name || 'Estadual') : c); if (c !== 'est') add(vice, cp.vice, c); }
+  if (S.cop && S.cop.champ) { add(tit, S.cop.champ, 'cop'); add(vice, S.cop.vice, 'cop'); }
+  const aw = S.awards || {};
+  for (const id in snap) {
+    const x = snap[id], t = T(id), nd = teamDiv(id), r = x.r || {};
+    const sc = t.players.map(p => [p.name, Object.values(p.g || {}).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1])[0];
+    const e = { s: S.season, d: x.d, p: x.p, n: x.n, pts: r.pts || 0, v: r.v || 0, e: r.e || 0, dr: r.dr || 0, gp: r.gp || 0, gc: r.gc || 0,
+      m: LG.indexOf(nd) < LG.indexOf(x.d) ? 'up' : LG.indexOf(nd) > LG.indexOf(x.d) ? 'down' : '', t: tit[id] || [], vc: vice[id] || [], ts: sc && sc[1] > 0 ? sc : null, bw: x.bw,
+      aw: [aw.craque && aw.craque.id === id ? ['Craque do Brasileirão', aw.craque.name] : null, aw.art && aw.art.id === id ? ['Artilheiro do Brasileirão', aw.art.name + ` (${aw.art.g} gols)`] : null].filter(Boolean) };
+    (S.chist[id] = S.chist[id] || []).push(e);
+  }
+  S.h2h = S.h2h || {};
+  for (const l of S.log || []) { const op = l.h === 'user' ? l.a : l.a === 'user' ? l.h : null; if (!op) continue; const gf = l.h === 'user' ? l.hg : l.ag, ga = l.h === 'user' ? l.ag : l.hg, h = (S.h2h[op] = S.h2h[op] || [0, 0, 0, 0, 0]); h[gf > ga ? 0 : gf === ga ? 1 : 2]++; h[3] += gf; h[4] += ga; }
+}
+function clubTitles(t) {
+  const base = (clubInfo(t) || [])[2] || {}, h = (S.chist || {})[t.id] || [], c = {}, yrs = {};
+  for (const [k] of TRO) c[k] = [base[k] || 0, 0];
+  for (const e of h) for (const k0 of e.t) { const k = k0.startsWith('est:') ? 'est' : k0; if (!c[k]) c[k] = [0, 0]; c[k][1]++; (yrs[k] = yrs[k] || []).push(yr(e.s)); }
+  // temporada atual: títulos já decididos
+  if (S.cups) for (const k of ['est', 'cdb', 'lib', 'sul', 'mun', 'ne', 'vd', 'sup', 'rec']) if (S.cups[k] && S.cups[k].champion === t.id && !h.some(e => e.s === S.season)) { c[k][1]++; (yrs[k] = yrs[k] || []).push(yr(S.season)); }
+  if (S.cop && S.cop.champ === t.id && !h.some(e => e.s === S.season)) { c.cop[1]++; (yrs.cop = yrs.cop || []).push(yr(S.season)); }
+  return { c, yrs };
+}
+function runs(list, pred) { const out = []; let cur = []; for (const e of list) { if (pred(e) && (!cur.length || cur[cur.length - 1].s === e.s - 1)) cur.push(e); else { if (cur.length) out.push(cur); cur = pred(e) ? [e] : []; } } if (cur.length) out.push(cur); return out; }
+const multi = n => ['', '', 'Bi', 'Tri', 'Tetra', 'Penta', 'Hexa', 'Hepta', 'Octa'][n] || `${n} vezes `;
+const yl = a => a.length < 2 ? String(a[0]) : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+function clubFacts(t) {
+  const h = ((S.chist || {})[t.id] || []).slice().sort((a, b) => a.s - b.s), f = [];
+  if (!h.length) return f;
+  const name = k => k.startsWith('est:') ? k.slice(4) : TRON[k] || k;
+  // títulos seguidos
+  const codes = new Set(h.flatMap(e => e.t));
+  for (const k of codes) for (const r of runs(h, e => e.t.includes(k))) if (r.length >= 2) f.push(['🏆', `${multi(r.length)}campeão seguido ${k === 'A' ? 'do Brasileirão' : `da ${name(k)}`} (${yl(r.map(e => yr(e.s)))})`, 9 + r.length]);
+  for (const e of h) { if (e.t.includes('A') && e.t.includes('lib')) f.push(['⭐', `Dobradinha Brasileirão e Libertadores em ${yr(e.s)}`, 12]); else if (e.t.includes('A') && e.t.includes('cdb')) f.push(['⭐', `Dobradinha Brasileirão e Copa do Brasil em ${yr(e.s)}`, 11]); else if (e.t.includes('cdb') && e.t.includes('lib')) f.push(['⭐', `Dobradinha Copa do Brasil e Libertadores em ${yr(e.s)}`, 11]); if (e.t.filter(k => !k.startsWith('est:') && k !== 'cop').length >= 3) f.push(['👑', `Temporada histórica em ${yr(e.s)}: ${e.t.filter(k => k !== 'cop').map(name).join(', ')}`, 13]); }
+  for (const e of h) if (e.t.includes('mun')) f.push(['🌍', `Campeão do Mundo em ${yr(e.s)}`, 14]);
+  // rebaixamentos e acessos
+  const downs = h.filter(e => e.m === 'down'), ups = h.filter(e => e.m === 'up');
+  for (const r of runs(h, e => e.m === 'down')) if (r.length >= 2) f.push(['📉', `Rebaixado ${r.length} vezes seguidas (${yl(r.map(e => yr(e.s)))}), da ${DIVNAME[r[0].d]} até a ${DIVNAME[LG[LG.indexOf(r[r.length - 1].d) + 1]] || 'Série D'}`, 10]);
+  for (const r of runs(h, e => e.m === 'up')) if (r.length >= 2) f.push(['🚀', `Subiu ${r.length} vezes seguidas (${yl(r.map(e => yr(e.s)))}), da ${DIVNAME[r[0].d]} à ${DIVNAME[LG[LG.indexOf(r[r.length - 1].d) - 1]] || 'Série A'}`, 10]);
+  if (downs.length) f.push(['⬇️', `${downs.length} rebaixamento${downs.length > 1 ? 's' : ''} na era atual: ${yl(downs.map(e => `${yr(e.s)} (${DIVNAME[e.d]})`))}`, 6]);
+  if (ups.length) f.push(['⬆️', `${ups.length} acesso${ups.length > 1 ? 's' : ''}: ${yl(ups.map(e => `${yr(e.s)} (${DIVNAME[e.d]})`))}`, 5]);
+  let yo = 0; for (let i = 1; i < h.length; i++) if (h[i - 1].m === 'up' && h[i].m === 'down' && h[i].s === h[i - 1].s + 1) yo++;
+  if (yo) f.push(['🪀', `Time ioiô: subiu e caiu logo no ano seguinte ${yo === 1 ? 'uma vez' : `${yo} vezes`}`, 7]);
+  if (h.length >= 3 && !downs.length && h.every(e => e.d === 'A')) f.push(['🛡️', `Nunca caiu: ${h.length} temporadas seguidas na Série A`, 8]);
+  // escassez de títulos
+  const lastA = h.filter(e => e.t.includes('A')).pop(), nowS = S.season;
+  if (lastA && nowS - lastA.s >= 4) f.push(['⏳', `Jejum: não ganha o Brasileirão desde ${yr(lastA.s)}`, 6]);
+  const pre = (clubInfo(t) || [])[2] || {};
+  if (!lastA && pre.A && h.length >= 4 && h.some(e => e.d === 'A')) f.push(['⏳', `Ainda não voltou a ganhar o Brasileirão na era atual (${h.length} temporadas)`, 4]);
+  const vices = h.filter(e => e.d === 'A' && e.p === 2); if (vices.length >= 2) f.push(['🥈', `Vice-campeão brasileiro ${vices.length} vezes (${yl(vices.map(e => yr(e.s)))})`, 6]);
+  for (const e of h) for (const k of e.vc || []) f.push(['🥈', `Vice ${k === 'cop' ? 'da Copinha' : `da ${name(k)}`} em ${yr(e.s)}`, k === 'lib' || k === 'mun' ? 7 : 3]);
+  // recordes
+  const best = h.slice().sort((a, b) => LG.indexOf(a.d) - LG.indexOf(b.d) || a.p - b.p)[0];
+  if (best) f.push(['📈', `Melhor campanha: ${best.p}º lugar na ${DIVNAME[best.d]} em ${yr(best.s)} (${best.pts} pontos)`, 5]);
+  const worst = h.filter(e => e.m !== 'up' && !e.t.includes(e.d)).sort((a, b) => LG.indexOf(b.d) - LG.indexOf(a.d) || b.p - a.p)[0];
+  if (worst && worst !== best && h.length >= 3) f.push(['📉', `Pior campanha: ${worst.p}º lugar na ${DIVNAME[worst.d]} em ${yr(worst.s)}`, 3]);
+  const bw = h.filter(e => e.bw).sort((a, b) => (b.bw[1] - b.bw[2]) - (a.bw[1] - a.bw[2]) || b.bw[1] - a.bw[1])[0];
+  if (bw) f.push(['💥', `Maior goleada: ${bw.bw[1]} x ${bw.bw[2]} no ${bw.bw[0]}, em ${yr(bw.s)}`, 4]);
+  const inv = h.filter(e => e.dr === 0 && e.v + e.e >= 10); if (inv.length) f.push(['🔒', `Campanha invicta na liga em ${yl(inv.map(e => yr(e.s)))}`, 12]);
+  for (const e of h) for (const [a, n] of e.aw || []) f.push(['🎖️', `${a} ${yr(e.s)}: ${n}`, 5]);
+  return f;
+}
+function evFacts(t) { return ((S.cev || {})[t.id] || []).slice().reverse().map(e => ['📰', `${yr(e.s)}: ${e.x}`, 4]); }
+function topScorers(h) { const m = {}; for (const e of h) if (e.ts) { const k = e.ts[0]; m[k] = (m[k] || 0) + e.ts[1]; } return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5); }
+function clubTabs(t) { return `<div class="row" style="justify-content:space-between;gap:8px"><button class="linkbtn" data-act="clubx">‹ Voltar</button>${t.id !== 'user' ? `<button class="linkbtn" data-act="clubedit" data-v="${t.id}">Editar time</button>` : ''}</div>` + seg('ctab', clubTab, [['hist', 'História'], ['mk', 'Elenco e mercado']]); }
+function clubPage(t) { return clubTab === 'mk' ? clubMkPage(t) : clubHistView(t); }
+function clubHistView(t) {
+  const info = clubInfo(t), h = ((S.chist || {})[t.id] || []).slice().sort((a, b) => a.s - b.s), d = teamDiv(t.id), tp = tablePos(t.id);
+  const { c, yrs } = clubTitles(t);
+  const tot = Object.values(c).reduce((a, [x, y]) => a + x + y, 0), totC = Object.values(c).reduce((a, [, y]) => a + y, 0);
+  const st = t.stadium || {};
+  const rk = Object.entries(S.rank || {}).sort((a, b) => b[1] - a[1]).findIndex(([id]) => id === t.id) + 1;
+  const sum = k => h.reduce((a, e) => a + (e[k] || 0), 0);
+  const nA = h.filter(e => e.d === 'A').length;
+  const facts = clubFacts(t).sort((a, b) => b[2] - a[2]);
+  const ev = evFacts(t);
+  const hh = (S.h2h || {})[t.id] ? S.h2h[t.id].slice() : [0, 0, 0, 0, 0];
+  for (const l of S.log || []) { const op = l.h === 'user' ? l.a : l.a === 'user' ? l.h : null; if (op !== t.id) continue; const gf = l.h === 'user' ? l.hg : l.ag, ga = l.h === 'user' ? l.ag : l.hg; hh[gf > ga ? 0 : gf === ga ? 1 : 2]++; hh[3] += gf; hh[4] += ga; }
+  const idols = t.players.filter(p => p.tr === 'idolo').map(p => p.name);
+  const scorers = topScorers(h);
+  const crec = (S.crec || {})[t.id] || {};
+  const trophies = TRO.filter(([k]) => c[k] && (c[k][0] + c[k][1] > 0 || ['A', 'lib', 'cdb', 'mun'].includes(k)));
+  const curD = d === 'X' ? 'Exterior' : DIVNAME[d] || '';
+  return `<div class="card wide">${clubTabs(t)}
+    <div class="row" style="margin-top:10px">${crest(t, 64)}<div style="min-width:0"><span class="label">${curD}${tp ? ` · ${tp.pos}º lugar agora` : ''}${t.state ? ` · ${t.state}` : ''}</span><h2>${esc(t.name)}</h2>
+      <div class="muted">${info ? `Fundado em ${info[0]}${info[1] ? ` · ${esc(info[1])}` : ''} · ` : ''}${esc(st.name || 'Estádio')}${st.cap ? ` (${st.cap.toLocaleString('pt-BR')} lugares)` : ''}</div></div></div>
+    <div class="stat-grid"><div><span class="muted">Títulos</span><b>${tot}</b></div><div><span class="muted">Na carreira</span><b>${totC}</b></div><div><span class="muted">Temporadas</span><b>${h.length}</b></div><div><span class="muted">Ranking</span><b>${rk ? rk + 'º' : '—'}</b></div></div></div>
+  <div class="card wide"><span class="label">Sala de troféus</span><div class="muted" style="font-size:12px">Títulos reais até 2025 somados aos conquistados na sua carreira.</div>
+    <div class="tro-grid">${trophies.map(([k, n]) => { const [a, b] = c[k]; return `<div class="tro${a + b ? '' : ' zero'}"><b>${a + b}</b><span class="muted">${n}</span>${b ? `<span class="plus">+${b} na carreira</span>` : ''}${yrs[k] ? `<span class="muted">${yrs[k].slice(-4).join(', ')}</span>` : ''}</div>`; }).join('')}</div></div>
+  <div class="card"><span class="label">Retrospecto na carreira</span>${h.length ? `
+    <div class="stat-grid"><div><span class="muted">Jogos</span><b>${sum('v') + sum('e') + sum('dr')}</b></div><div><span class="muted">Vitórias</span><b>${sum('v')}</b></div><div><span class="muted">Empates</span><b>${sum('e')}</b></div><div><span class="muted">Derrotas</span><b>${sum('dr')}</b></div></div>
+    <div class="kv"><span class="muted">Gols marcados / sofridos</span><span>${sum('gp')} / ${sum('gc')}</span></div>
+    <div class="kv"><span class="muted">Temporadas na Série A</span><span>${nA} de ${h.length}</span></div>
+    <div class="kv"><span class="muted">Acessos / rebaixamentos</span><span>${h.filter(e => e.m === 'up').length} / ${h.filter(e => e.m === 'down').length}</span></div>
+    <div class="pos-bar" aria-label="Divisão e posição por temporada">${h.slice(-20).map(e => `<span class="${e.d}" title="${yr(e.s)}: ${e.p}º na ${DIVNAME[e.d]}" style="height:${Math.max(10, Math.round((4 - LG.indexOf(e.d)) * 25 - (e.p - 1) / e.n * 24))}%"></span>`).join('')}</div>
+    <div class="legend"><span><i style="background:var(--amber)"></i>Série A</span><span><i style="background:#5aa9e6"></i>Série B</span><span><i style="background:var(--good)"></i>Série C</span><span><i style="background:var(--muted)"></i>Série D</span></div>`
+    : '<div class="muted">A história deste clube na sua carreira começa a ser escrita ao fim da primeira temporada.</div>'}</div>
+  ${t.id !== 'user' ? `<div class="card"><span class="label">Contra o ${esc(T('user').name)}</span>${hh[0] + hh[1] + hh[2] ? `
+    <div class="stat-grid"><div><span class="muted">Jogos</span><b>${hh[0] + hh[1] + hh[2]}</b></div><div><span class="muted">Suas vitórias</span><b class="pos">${hh[0]}</b></div><div><span class="muted">Empates</span><b>${hh[1]}</b></div><div><span class="muted">Derrotas</span><b class="neg">${hh[2]}</b></div></div>
+    <div class="kv"><span class="muted">Gols</span><span>${hh[3]} x ${hh[4]}</span></div>
+    <div class="muted" style="font-size:13px">${hh[0] > hh[2] ? 'Você leva vantagem no confronto.' : hh[0] < hh[2] ? `O ${esc(t.name)} leva vantagem sobre você.` : 'Confronto equilibrado.'}</div>` : '<div class="muted">Vocês ainda não se enfrentaram.</div>'}</div>` : ''}
+  <div class="card"><span class="label">Fatos marcantes</span>${facts.length || ev.length ? facts.concat(ev.slice(0, 8)).map(([i, x]) => `<div class="fact"><i aria-hidden="true">${i}</i><span>${esc(x)}</span></div>`).join('') : '<div class="muted">Nada marcante ainda. Os acessos, quedas, títulos, crises e recordes vão aparecer aqui.</div>'}</div>
+  ${info && info[3].length ? `<div class="card"><span class="label">Antes de 2026</span>${info[3].map(x => `<div class="fact"><i aria-hidden="true">📜</i><span>${esc(x)}</span></div>`).join('')}</div>` : ''}
+  ${scorers.length || idols.length || crec.buy || crec.sell ? `<div class="card"><span class="label">Ídolos e recordes</span>
+    ${idols.length ? `<div class="kv"><span class="muted">Ídolos no elenco</span><span>${esc(idols.join(', '))}</span></div>` : ''}
+    ${scorers.map(([n, g], i) => `<div class="kv"><span class="muted">${i ? '' : 'Artilheiros da era'}</span><span>${esc(n)} · <b>${g}</b> gols</span></div>`).join('')}
+    ${crec.buy ? `<div class="kv"><span class="muted">Maior contratação</span><span>${esc(crec.buy[1])} · ${brl(crec.buy[0])} (${yr(crec.buy[2])})</span></div>` : ''}
+    ${crec.sell ? `<div class="kv"><span class="muted">Maior venda</span><span>${esc(crec.sell[1])} · ${brl(crec.sell[0])} (${yr(crec.sell[2])})</span></div>` : ''}</div>` : ''}
+  ${h.length ? `<div class="card wide"><span class="label">Linha do tempo</span>${h.slice().reverse().map(e => `<div class="tl-row"><span class="tl-yr">${yr(e.s)}</span>
+    <span style="min-width:0"><b>${e.p}º</b> na ${DIVNAME[e.d]} <span class="muted">· ${e.pts} pts · ${e.v}V ${e.e}E ${e.dr}D</span>${e.t.length ? `<br><span style="font-size:13px;color:var(--amber)">🏆 ${e.t.map(k => esc(k.startsWith('est:') ? k.slice(4) : TRON[k] || k)).join(' · ')}</span>` : ''}${e.ts ? `<br><span class="muted" style="font-size:12px">Artilheiro: ${esc(e.ts[0])} (${e.ts[1]})</span>` : ''}</span>
+    ${e.t.includes(e.d) ? '<span class="tl-mv tit">Campeão</span>' : e.m === 'up' ? '<span class="tl-mv up">▲ Subiu</span>' : e.m === 'down' ? '<span class="tl-mv down">▼ Caiu</span>' : '<span></span>'}</div>`).join('')}</div>` : ''}`;
+}
+
 function newCareer(ch) {
   S = { v: 4, season: 1, money: 0, teams: {}, divisions: { A: [], B: [], C: [] }, foreign: { lib: [], sul: [], mun: [] }, cups: {}, cal: [], ci: 0,
     fixtures: {}, results: {}, history: [], news: [], sponsor: null, offers: [], ticket: 'normal', build: null, market: [], ledger: {},
@@ -1312,7 +1522,7 @@ function newCareer(ch) {
 }
 function defaults() {
   return { divisions: Object.assign({ D: [] }, S.divisions), fans: 60, rank: {}, champions: [], prev: null, pre: null, loan: null, ban: 0, saf: null, safOffer: null,
-    election: null, gom: { c: [], vote: null }, cover: null, retireOffer: null, protest: 0, mosaic: false, bids: [], free: [], transfers: [], ask: {}, counter: null, mkMsg: null, stars: [], starsUsed: [], rumors: [] };
+    election: null, gom: { c: [], vote: null }, cover: null, retireOffer: null, protest: 0, mosaic: false, bids: [], free: [], transfers: [], ask: {}, counter: null, mkMsg: null, stars: [], starsUsed: [], rumors: [], chist: {}, cev: {}, h2h: {}, crec: {} };
 }
 function ensureForeign() {
   S.foreign = S.foreign || {};
@@ -1803,6 +2013,7 @@ function playCupStage(it, ures, info) {
     }
     if (cup.alive.length === 1 && c !== 'pre') {
       cup.champion = cup.alive[0];
+      { const fr = list.find(r => r.w === cup.champion); if (fr) cup.vice = fr.h === cup.champion ? fr.a : fr.h; }
       news(`${T(cup.champion).name} é campeão ${daCup(c)} ${S.season}!`, 'Campeão');
       for (const p of T(cup.champion).players) HI(p).tit.push(`${cupName(c)} ${S.season}`);
       if (cup.champion === 'user') { addMoney(cfg.champ, 'Premiações'); info.prize += cfg.champ; S.titles.push(`${cupName(c)} ${S.season}`); S.board.conf = clamp(S.board.conf + 15, 0, 100); S.fans = clamp(S.fans + 15, 0, 100); makeCover(`É CAMPEÃO!`, `${T('user').name} conquista a ${cupName(c)} ${S.season}`, 'user'); }
@@ -1980,12 +2191,13 @@ function aiFinanceTick() {
     const t = T(id), f = FIN(t), w = Math.max(1, wageBill(t));
     if (f.div !== d) { f.inc = Math.round(f.inc * Math.sqrt((DIVINC[d] || .2) / (DIVINC[f.div] || .2))); f.div = d; }
     f.cash += f.inc - w;
-    if (f.cash < -w * 1.5) { f.late++; if (f.late === 2) news(`Crise no ${t.name}: jogadores estão com salários atrasados.`, 'Polêmica', id, `O clube acumula dívida de ${brl(-f.cash)} e não consegue pagar a folha de ${brl(w)} por rodada. O elenco ameaça ir à Justiça.`); }
+    if (f.cash < -w * 1.5) { f.late++; if (f.late === 2) clubEv(id, 'Crise financeira: salários atrasados'); if (f.late === 2) news(`Crise no ${t.name}: jogadores estão com salários atrasados.`, 'Polêmica', id, `O clube acumula dívida de ${brl(-f.cash)} e não consegue pagar a folha de ${brl(w)} por rodada. O elenco ameaça ir à Justiça.`); }
     else f.late = Math.max(0, f.late - (f.cash > 0 ? 2 : 1));
     if (f.ban > 0) {
       if (--f.ban === 0) { if (f.cash < -w * 3) { f.ban = 6; news(`Transfer ban do ${t.name} é prorrogado: a dívida continua.`, 'Mercado', id); } else news(`${t.name} quita as dívidas e se livra do transfer ban.`, 'Mercado', id); }
     } else if (f.cash < -w * 5 && f.late >= 2) {
       f.ban = rint(12, 20);
+      clubEv(id, `Punido com transfer ban pela FIFA por dívidas`);
       news(`FIFA aplica transfer ban ao ${t.name}.`, 'Mercado', id, `O clube não pagou parcelas de contratações e está proibido de registrar reforços por ${f.ban} rodadas, inclusive jogadores sem clube. A dívida estimada passa de ${brl(-f.cash)}.`);
     }
     if (f.late >= 3 && Math.random() < .22) wageExit(t);
@@ -2248,6 +2460,7 @@ function endSeason() {
   const lib = Aok.slice(0, 4); lib.push(cdbC && !lib.includes(cdbC) ? cdbC : Aok[4]);
   const rest = Aok.filter(id => !lib.includes(id));
   S.qualified = { lib, pre: rest.slice(0, 2), sul: rest.slice(2, 8) };
+  const snap = clubSnap(tables);
   S.prev = { A: champs.A, A2: tables.A[1], cdb: S.cups.cdb.champion, lib: S.cups.lib.champion, sul: S.cups.sul.champion };
   S.divisions = {
     A: tables.A.filter(id => !botA.includes(id)).concat(topB),
@@ -2255,6 +2468,7 @@ function endSeason() {
     C: botB.concat(tables.C.filter(id => !upC.includes(id) && !botC.includes(id))).concat(topD),
     D: botC.concat(tables.D.filter(id => !topD.includes(id))),
   };
+  try { clubRecord(snap, champs); } catch (e) { console.warn(e); }
   // contratos, evolução, aposentadorias
   const u = T('user'); let gone = 0;
   for (const t of Object.values(S.teams)) {
@@ -2397,7 +2611,8 @@ function render(keep) {
   if (tab === 'squad' && sub.squad === 'market') { tab = 'mkt'; sub.squad = 'squad'; }
   const v = $('view'), st = v.scrollTop;
   CRID = 0; header();
-  v.innerHTML = !S ? createView() : S.fired ? firedView() : preMode && tab === 'home' ? preView() : { home: homeView, comp: compView, squad: squadView, mkt: marketView, club: clubView, news: newsView }[tab]();
+  if (ovClub && (!S || !S.teams[ovClub])) ovClub = null;
+  v.innerHTML = !S ? createView() : S.fired ? firedView() : ovClub ? clubPage(T(ovClub)) : preMode && tab === 'home' ? preView() : { home: homeView, comp: compView, squad: squadView, mkt: marketView, club: clubView, news: newsView }[tab]();
   v.querySelectorAll('canvas.fm').forEach(c => drawFormation(c, c.dataset.f));
   v.scrollTop = keep ? st : 0;
 }
@@ -2741,10 +2956,10 @@ function tableView() {
       <thead><tr><th style="text-align:center">#</th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>
       <tbody>${tbl.map((r, i) => { const t = T(r.id);
         const up = d === 'A' ? i < 4 : d === 'C' ? i < 8 : i < 4, pre = d === 'A' && (i === 4 || i === 5), sa = d === 'A' && i >= 6 && i < 12, down = d !== 'D' && (d !== 'C' || (S.divisions.D || []).length) && i >= n - 4;
-        return `<tr class="${up ? 'up' : ''} ${pre ? 'pre' : ''} ${sa ? 'sa' : ''} ${down ? 'down' : ''} ${r.id === 'user' ? 'me' : ''}"><td class="pos">${i + 1}</td><td><button class="tn-btn" data-act="edit" data-id="${r.id}" aria-label="Editar ${esc(t.name)}">${badge(t)}<span>${esc(t.name)}</span></button></td><td class="pts">${r.pts}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.dr}</td><td>${r.gp - r.gc > 0 ? '+' : ''}${r.gp - r.gc}</td></tr>`; }).join('')}</tbody>
+        return `<tr class="${up ? 'up' : ''} ${pre ? 'pre' : ''} ${sa ? 'sa' : ''} ${down ? 'down' : ''} ${r.id === 'user' ? 'me' : ''}"><td class="pos">${i + 1}</td><td><button class="tn-btn hist-link" data-act="club" data-v="${r.id}" aria-label="História do ${esc(t.name)}">${badge(t)}<span>${esc(t.name)}</span></button></td><td class="pts">${r.pts}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.dr}</td><td>${r.gp - r.gc > 0 ? '+' : ''}${r.gp - r.gc}</td></tr>`; }).join('')}</tbody>
     </table></div>
     <div class="legend"><span><i style="background:var(--good)"></i>${d === 'A' ? 'Libertadores' : d === 'C' ? 'Quadrangulares' : 'Acesso'}</span>${d === 'A' ? '<span><i style="background:var(--amber)"></i>Pré-Libertadores</span><span><i style="background:#5aa9e6"></i>Sul-Americana</span>' : ''}${d !== 'D' ? '<span><i style="background:var(--bad)"></i>Rebaixamento</span>' : ''}</div>
-    <div class="muted" style="font-size:12px">Toque no nome de um time para editar nome, cores, camisa e escudo.</div>
+    <div class="muted" style="font-size:12px">Toque no nome de um time para ver a história, os títulos e o retrospecto. Para mudar nome, cores e escudo, use “Editar time” na página do clube.</div>
   </div>`;
 }
 function gamesView() {
@@ -2988,6 +3203,9 @@ function nextNum(t) { const used = new Set(t.players.map(p => p.num)); for (let 
 function logTransfer(name, from, to, fee, kind, p) {
   S.transfers.unshift({ s: S.season, when: curLabel(), name, from, to, fee, kind, pos: p ? p.pos : null, o: p ? pOvr(p) : null, age: p ? p.age : null });
   if (S.transfers.length > 250) S.transfers.length = 250;
+  if (fee > 0) { S.crec = S.crec || {}; const tt = teamByName(to), tf = teamByName(from);
+    if (tt) { const r = (S.crec[tt.id] = S.crec[tt.id] || {}); if (!r.buy || fee > r.buy[0]) { if (r.buy && fee >= 1000) clubEv(tt.id, `Contratação mais cara da história recente: ${name}, por ${brl(fee)}`); r.buy = [fee, name, S.season]; } }
+    if (tf) { const r = (S.crec[tf.id] = S.crec[tf.id] || {}); if (!r.sell || fee > r.sell[0]) r.sell = [fee, name, S.season]; } }
   if (p && (S.watch || []).includes(p.id) && to !== T('user').name) news(`Você observava ${name}: ele trocou o ${from} pelo ${to}${fee ? ` por ${brl(fee)}` : ''}.`, 'Mercado');
 }
 function fillSquad(t) { while (t.players.length < 16) { const d = teamDiv(t.id), np = makeProspect((DIVBASE[d] || 60) + 6, 2); np.age = rint(18, 21); np.num = nextNum(t); t.players.push(np); } }
@@ -3147,7 +3365,7 @@ function searchView() {
 }
 /* clubes: lista por divisão e página de cada clube */
 function clubsMkView() {
-  if (mkClub && S.teams[mkClub]) return clubMkPage(T(mkClub));
+  if (mkClub && S.teams[mkClub]) return clubPage(T(mkClub));
   const divs = LG.filter(d => (S.divisions[d] || []).length).map(d => [d, DIVNAME[d]]).concat([['X', 'Exterior']]);
   const ids = mkDiv === 'X' ? [...new Set(S.foreign.lib.concat(S.foreign.sul))].filter(id => S.teams[id]) : (S.divisions[mkDiv] || []);
   const cur = S.transfers.filter(x => x.s === S.season);
@@ -3161,7 +3379,7 @@ function clubMkPage(t) {
   const posAvg = {}; for (const p of t.players.slice(0, 11)) (posAvg[p.pos] = posAvg[p.pos] || []).push(pOvr(p));
   const weak = Object.entries(posAvg).map(([k, v]) => [k, v.reduce((a, x) => a + x, 0) / v.length]).sort((a, b) => a[1] - b[1])[0];
   const tp = tablePos(t.id), d = teamDiv(t.id);
-  return `<div class="card"><button class="linkbtn" data-act="mkclub" data-v="">‹ Voltar aos clubes</button>
+  return `<div class="card wide">${clubTabs(t)}
     <div class="row">${crest(t, 48)}<div style="min-width:0"><span class="label">${d === 'X' ? 'Exterior' : DIVNAME[d]}${tp ? ` · ${tp.pos}º lugar` : ''}</span><h2>${esc(t.name)}</h2><div class="muted">Força ${ovr(t)} · elenco de ${t.players.length}${weak && !isU ? ` · ponto fraco: ${POSN[weak[0]] || weak[0]}` : ''}</div></div></div>
     <div class="stat-grid"><div><span class="muted">Chegadas</span><b>${inn.filter(x => x.s === S.season).length}</b></div><div><span class="muted">Saídas</span><b>${out.filter(x => x.s === S.season).length}</b></div><div><span class="muted">Gasto</span><b>${brl(spent)}</b></div><div><span class="muted">Recebido</span><b>${brl(got)}</b></div></div></div>
   ${hasFin(t.id) ? (() => { const f = FIN(t), w = wageBill(t), st = finState(t);
@@ -3240,10 +3458,11 @@ function fansView() {
   ${S.election ? `<div class="card"><span class="label">Última eleição · temporada ${S.election.season}</span><div class="muted" style="font-size:13px">${esc(S.election.text)}</div><span class="muted" style="font-size:12px">Há eleição a cada 3 temporadas.</span></div>` : ''}`;
 }
 function trophyView() {
+  const hl = `<div class="card"><span class="label">História do clube</span><div class="muted" style="font-size:13px">Títulos, linha do tempo, recordes e fatos marcantes da sua era.</div><div class="btns"><button class="btn small" data-act="club" data-v="user">Ver a história do ${esc(T('user').name)}</button></div></div>`;
   const g = {};
   for (const t of S.titles) { const parts = t.split(' '), yr = parts.pop(), n = parts.join(' '); (g[n] = g[n] || []).push(yr); }
   const cup = c => `<svg class="cup-ico" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path d="M12 6h20v8a10 10 0 0 1-20 0z" fill="#ffb547"/><path d="M12 9H6a6 6 0 0 0 7 8M32 9h6a6 6 0 0 1-7 8" fill="none" stroke="#ffb547" stroke-width="2.5"/><rect x="19" y="23" width="6" height="8" fill="#e09a2f"/><rect x="13" y="31" width="18" height="6" rx="1" fill="#c27a12"/></svg>`;
-  return `<div class="card"><span class="label">Sala de troféus · ${S.titles.length} título${S.titles.length === 1 ? '' : 's'}</span>${Object.keys(g).length ? Object.entries(g).map(([n, ys]) => `<div class="trophy">${cup()}<div><b>${esc(n)}</b><div class="muted" style="font-size:12px">Temporada${ys.length > 1 ? 's' : ''} ${ys.join(', ')}</div></div><div class="big">${ys.length}</div></div>`).join('') : '<div class="muted">A estante está vazia. Os títulos conquistados aparecem aqui.</div>'}</div>
+  return hl + `<div class="card"><span class="label">Sala de troféus · ${S.titles.length} título${S.titles.length === 1 ? '' : 's'}</span>${Object.keys(g).length ? Object.entries(g).map(([n, ys]) => `<div class="trophy">${cup()}<div><b>${esc(n)}</b><div class="muted" style="font-size:12px">Temporada${ys.length > 1 ? 's' : ''} ${ys.join(', ')}</div></div><div class="big">${ys.length}</div></div>`).join('') : '<div class="muted">A estante está vazia. Os títulos conquistados aparecem aqui.</div>'}</div>
   ${S.history.length ? `<div class="card"><span class="label">Campanhas</span>${S.history.slice().reverse().map(h => `<div class="kv"><span>Temporada ${h.season}</span><span class="muted">${h.pos}º na ${DIVNAME[h.div]}${h.move === 'up' ? ' · subiu' : h.move === 'down' ? ' · caiu' : ''}</span></div>`).join('')}</div>` : ''}`;
 }
 function stadiumView() {
@@ -3323,7 +3542,7 @@ function newsView() {
    ===================================================================== */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act], [data-tab]'); if (!b || b.disabled) return;
-  if (b.dataset.tab) { preMode = false; tab = b.dataset.tab; viewDiv = null; editId = null; render(); return; }
+  if (b.dataset.tab) { preMode = false; ovClub = null; tab = b.dataset.tab; viewDiv = null; editId = null; render(); return; }
   const a = b.dataset.act, v = b.dataset.v, i = +b.dataset.i;
   if (a === 'mode') { readDraft(); draft.mode = b.dataset.m; render(); }
   else if (a === 'real') { draft.real = [b.dataset.d, i]; render(true); }
@@ -3342,7 +3561,11 @@ document.addEventListener('click', e => {
   else if (a === 'nf') { newsFilter = v; render(); }
   else if (a === 'sub-mk') { sub.mk = v; expM = null; S.mkMsg = null; if (v === 'clubes') mkClub = null; render(); }
   else if (a === 'mfpos') { mf.pos = v; mf.lim = 30; render(true); }
-  else if (a === 'mkclub') { mkClub = v || null; expM = null; sub.mk = 'clubes'; if (v && teamDiv(v) !== mkDiv) mkDiv = teamDiv(v); render(); }
+  else if (a === 'club') { ovClub = v; clubTab = 'hist'; render(); }
+  else if (a === 'clubx') { if (ovClub) ovClub = null; else mkClub = null; render(); }
+  else if (a === 'ctab') { clubTab = v; render(); }
+  else if (a === 'clubedit') { ovClub = null; mkClub = null; tab = 'comp'; sub.comp = 'table'; viewDiv = teamDiv(v) in DIVNAME ? teamDiv(v) : null; editId = v; render(); }
+  else if (a === 'mkclub') { clubTab = 'hist'; mkClub = v || null; expM = null; sub.mk = 'clubes'; if (v && teamDiv(v) !== mkDiv) mkDiv = teamDiv(v); render(); }
   else if (a === 'mkdiv') { mkDiv = v; mkClub = null; render(true); }
   else if (a === 'mkhist') { mkHist = v; render(true); }
   else if (a === 'mkmore') { mf.lim = (mf.lim || 30) + 30; render(true); }
